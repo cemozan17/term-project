@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Epics - ProjectTrack</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>ProjectTrack</h2>
+        <p class="subtitle">Project Management</p>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/projects">Projects</a>
+            <a href="/epics" class="active">Epics</a>
+            <span>Requirements</span>
+            <span>Sprints</span>
+            <span>Test Cases</span>
+            <span>Test Executions</span>
+        </nav>
+
+        <div class="sidebar-footer">
+            CENG413 Term Project
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <h1>Epics</h1>
+            <p>Organize major features within your projects.</p>
+        </header>
+
+        <section class="panel">
+            <h2>Add New Epic</h2>
+
+            <form method="POST">
+
+                <label for="project_id">Project</label>
+                <select name="project_id" id="project_id" required>
+                    <option value="">Select a project</option>
+
+                    {% for project in projects %}
+                    <option value="{{ project.id }}">
+                        {{ project.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label for="title">Epic Title</label>
+                <input type="text" name="title"
+                       id="title" maxlength="150" required>
+
+                <label for="description">Description</label>
+                <textarea name="description"
+                          id="description" rows="4"></textarea>
+
+                <label for="status">Status</label>
+                <select name="status" id="status">
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+                <button type="submit">Add Epic</button>
+
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Epic List</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Project</th>
+                        <th>Epic Title</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for epic, project_name in epics %}
+                    <tr>
+                        <td>{{ epic.id }}</td>
+                        <td>{{ project_name }}</td>
+                        <td>{{ epic.title }}</td>
+                        <td>{{ epic.description }}</td>
+                        <td>{{ epic.status }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">No epics found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+</body>
+</html>

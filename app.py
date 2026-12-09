@@ -1,7 +1,7 @@
 import os
 from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
 from sqlalchemy import text
-from models import db, Project
+from models import db, Project, Epic
 
 app = Flask(__name__)
 
@@ -70,6 +70,45 @@ def projects():
         "projects.html", projects=project_list
     )
 
+@app.route("/epics", methods=["GET", "POST"])
+def epics():
+    if request.method == "POST":
+        project_id = request.form.get("project_id", type=int)
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+        status = request.form.get("status", "Open")
+
+        if not title or len(title) > 150:
+            abort(400)
+
+        if not project_id or not db.session.get(Project, project_id):
+            abort(400)
+
+        if status not in ["Open", "In Progress", "Completed"]:
+            abort(400)
+
+        epic = Epic(
+            project_id=project_id,
+            title=title,
+            description=description,
+            status=status
+        )
+
+        db.session.add(epic)
+        db.session.commit()
+
+        return redirect(url_for("epics"))
+
+    project_list = Project.query.all()
+    epic_list = db.session.query(Epic, Project.name).join(
+        Project, Epic.project_id == Project.id
+    ).order_by(Epic.id.desc()).all()
+
+    return render_template(
+        "epics.html",
+        projects=project_list,
+        epics=epic_list
+    )
 
 @app.route("/healthz")
 def health():
