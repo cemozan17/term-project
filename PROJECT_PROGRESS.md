@@ -1,0 +1,93 @@
+# ProjectTrack — CENG413 Term Project
+
+## 1. Purpose and scope
+ProjectTrack is a team project management web application for tracking projects, epics, requirements, sprints, test cases and test execution results. It is separate from any graduation project. Confirm detailed course requirements against the instructor's assignment before declaring completion.
+
+## 2. Technology and repository
+- Python, Flask, Flask-SQLAlchemy, Jinja2, HTML and CSS.
+- SQLite for local development; PostgreSQL support through DATABASE_URL is prepared but production connectivity is not yet verified.
+- Repository: https://github.com/cemozan17/term-project
+- Shared branch: main. Last confirmed commit: d3b0986 (Add Epic management module and navigation links).
+- Local development: activate the virtual environment, install dependencies with `pip install -r requirements.txt`, then run `python app.py`. Open http://127.0.0.1:8080.
+
+## 3. Existing structure
+- app.py: Flask routes, database configuration, dashboard, projects, epics, health/readiness endpoints.
+- models.py: Project, Epic, Requirement, Sprint, TestCase, TestExecution models.
+- templates/index.html: dashboard.
+- templates/projects.html: project creation and listing.
+- templates/epics.html: epic creation and listing.
+- static/style.css: shared styling.
+- requirements.txt, .gitignore, README.md.
+
+## 4. Existing data model (verify against current code)
+- Project: id, name, description, status.
+- Epic: id, project_id, title, description, status.
+- Requirement: id, project_id, epic_id (optional), title, description, priority, status.
+- Sprint: id, project_id, name, start_date, end_date, status.
+- TestCase: id, requirement_id, title, steps, expected_result.
+- TestExecution: id, test_case_id, actual_result, status, execution_date, notes.
+- Relationships: Project → Epic/Requirement/Sprint; Epic → Requirement; Requirement → TestCase; TestCase → TestExecution.
+
+## 5. Progress checklist
+- [x] Initial Flask application and database models created.
+- [x] Dashboard displays actual project count and recent projects.
+- [x] Projects creation/listing implemented and manually tested.
+- [x] Epics creation/listing implemented and manually tested.
+- [x] Navigation between Dashboard, Projects and Epics implemented.
+- [x] Initial code and Epics changes pushed to GitHub main.
+- [ ] Requirements module.
+- [ ] Sprints module.
+- [ ] Test Cases module.
+- [ ] Test Executions module.
+- [ ] Connect remaining dashboard counters to database queries.
+- [ ] Verify full navigation, input validation, persistence and module relationships.
+- [ ] Improve table readability on narrow screens.
+- [ ] Confirm any additional required CRUD, roles or workflow features against assignment.
+- [ ] Dockerfile, .dockerignore and production server configuration.
+- [ ] Verify /healthz and /readyz, environment configuration and PostgreSQL integration.
+- [ ] VibeHub build, security scan, deployment and live smoke tests.
+- [ ] Complete README and presentation preparation.
+
+## 6. Suggested implementation order
+1. Requirements: select project, optionally select an epic belonging to that project, enter title, description, priority and status; save and list records. Validate foreign keys and project/epic consistency on the server.
+2. Sprints: select project, enter name, dates and status; validate dates; save and list.
+3. Test Cases: select requirement, enter title, steps and expected result; save and list.
+4. Test Executions: select test case, record actual result, status, execution date and notes; save and list. Recording results is not automatic test execution unless required by the assignment.
+5. Dashboard: calculate real counters and test result summaries from the database; agree on status values before implementation.
+6. Integration tests, Docker, VibeHub and documentation.
+
+For each module, inspect existing models and routes first, implement backend and template, update navigation, validate input, test locally, review changes, commit and push, then update this file. The suggested order is not a substitute for the instructor's requirements.
+
+## 7. Manual test evidence
+- Created project: Online Shopping System; status Active. Appeared in project list, dashboard count became 1, recent projects displayed it.
+- Created epic: User Authentication; linked to Online Shopping System; description: User registration, login and logout functionality.; status Open. Appeared in Epic List and visible form fields cleared.
+- These are local manual positive-path tests, not comprehensive automated tests. Local SQLite test records are not expected to be shared via GitHub.
+- Known UI issue: table words wrap awkwardly on narrow screens.
+
+## 8. Team and Git workflow
+- Çağla has implemented the initial application, dashboard project data, Projects and Epics. Remaining task ownership should be agreed by the team; do not assume assignments are final.
+- Before starting: `git status`, `git fetch origin`, then `git pull --ff-only origin main` if the working tree is clean and main is the intended branch.
+- If there are local changes, divergence or conflicts, stop and coordinate; do not overwrite another teammate's work or force push.
+- Coordinate changes to shared files (app.py, models.py, templates, CSS). Prefer separate branches and pull requests if working concurrently.
+- Review `git diff` and stage only intended files. Review `git diff --cached` and `git diff --cached --check` before committing.
+- Never commit tokens, passwords, .env files, virtual environments or local database files. Review .gitignore and staged content.
+- Commit with a descriptive message; push only after testing and team/user approval. Update this progress file in the same commit where practical.
+
+## 9. VibeHub and delivery
+- VibeHub MCP connection was previously established; current authorization may need renewal.
+- Use environment variables for configuration, no secrets in GitHub, non-root Docker container, port 8080 (respect PORT), health/readiness endpoints, production WSGI server and graceful shutdown.
+- Keep runtime stateless; use external database for persistent production data.
+- Build, review security findings, resolve blockers, then deploy with approval. Verify live application and endpoints.
+- Submit GitHub link and prepare to demonstrate the project in VibeHub and explain the code. Confirm exact submission requirements with instructor.
+- Deployment has not yet been completed or verified.
+
+## 10. Instructions for AI assistants and teammates
+Read this file and the latest repository code before making changes. Treat the checklist as a handover record, not proof of current code. Do not rebuild the project from scratch or change the technology/design without agreement. Continue from the first relevant incomplete task, one step at a time. Explain exactly which file and code section to edit. Preserve existing working features. Wait for test results before marking tasks complete. Do not invent test results or claim deployment success without evidence. Ask before commit, push, build or deploy. Keep this file updated with changed files, test outcomes, commit IDs, blockers and the next action. Never request or expose credentials in chat.
+
+## 11. Handover log
+| Milestone | Result | Next action |
+|---|---|---|
+| Initial setup and Projects | Implemented, manually tested, pushed (cf65df7) | Epics |
+| Epics | Implemented, manually tested, pushed (d3b0986) | Requirements, after team coordination |
+
+Current next action: synchronize the repository, agree on task ownership and begin Requirements. This document was prepared from the development conversation; verify against current repository contents and assignment before proceeding.
