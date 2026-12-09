@@ -1,0 +1,64 @@
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
+
+
+class Project(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.Text)
+    status = db.Column(db.String(30), default="Active")
+
+
+class Epic(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(
+        db.Integer, db.ForeignKey("project.id"), nullable=False
+    )
+    title = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.Text)
+    status = db.Column(db.String(30), default="Open")
+
+
+class Requirement(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(
+        db.Integer, db.ForeignKey("project.id"), nullable=False
+    )
+    epic_id = db.Column(db.Integer, db.ForeignKey("epic.id"))
+    title = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.Text)
+    priority = db.Column(db.String(30), default="Medium")
+    status = db.Column(db.String(30), default="Open")
+
+
+class Sprint(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(
+        db.Integer, db.ForeignKey("project.id"), nullable=False
+    )
+    name = db.Column(db.String(100), nullable=False)
+    start_date = db.Column(db.Date)
+    end_date = db.Column(db.Date)
+    status = db.Column(db.String(30), default="Planned")
+
+
+class TestCase(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    requirement_id = db.Column(
+        db.Integer, db.ForeignKey("requirement.id"), nullable=False
+    )
+    title = db.Column(db.String(150), nullable=False)
+    steps = db.Column(db.Text)
+    expected_result = db.Column(db.Text)
+
+
+class TestExecution(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    test_case_id = db.Column(
+        db.Integer, db.ForeignKey("test_case.id"), nullable=False
+    )
+    actual_result = db.Column(db.Text)
+    status = db.Column(db.String(30), default="Pending")
+    execution_date = db.Column(db.DateTime)
+    notes = db.Column(db.Text)

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectTrack | Projects</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>ProjectTrack</h2>
+        <p class="subtitle">Project Management</p>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/projects" class="active">Projects</a>
+            <span>Epics</span>
+            <span>Requirements</span>
+            <span>Sprints</span>
+            <span>Test Cases</span>
+            <span>Test Executions</span>
+        </nav>
+
+        <div class="sidebar-footer">
+            CENG413 Term Project
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <h1>Projects</h1>
+            <p>Create and manage your projects.</p>
+        </header>
+
+        <section class="panel">
+            <h2>Add New Project</h2>
+
+            <form method="POST" action="/projects">
+
+                <label>Project Name</label>
+                <input type="text" name="name"
+                       maxlength="150" required>
+
+                <label>Description</label>
+                <textarea name="description" rows="4"></textarea>
+
+                <label>Status</label>
+                <select name="status">
+                    <option value="Active">Active</option>
+                    <option value="Planned">Planned</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+                <button type="submit">Add Project</button>
+
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Project List</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Project Name</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>{{ project.id }}</td>
+                        <td>{{ project.name }}</td>
+                        <td>{{ project.description }}</td>
+                        <td>{{ project.status }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No projects found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+</body>
+</html>

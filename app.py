@@ -1,0 +1,91 @@
+import os
+from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
+from sqlalchemy import text
+from models import db, Project
+
+app = Flask(__name__)
+
+database_url = os.environ.get(
+    "DATABASE_URL", "sqlite:///projecttrack.db"
+)
+
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace(
+        "postgres://", "postgresql+psycopg://", 1
+    )
+elif database_url.startswith("postgresql://"):
+    database_url = database_url.replace(
+        "postgresql://", "postgresql+psycopg://", 1
+    )
+
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db.init_app(app)
+
+with app.app_context():
+    db.create_all()
+
+
+@app.route("/")
+def home():
+    project_count = Project.query.count()
+    recent_projects = Project.query.order_by(
+        Project.id.desc()
+    ).limit(5).all()
+
+    return render_template(
+        "index.html",
+        project_count=project_count,
+        recent_projects=recent_projects
+    )
+
+@app.route("/projects", methods=["GET", "POST"])
+def projects():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        description = request.form.get("description", "").strip()
+        status = request.form.get("status", "Active")
+
+        if not name or len(name) > 150:
+            abort(400, "Invalid project name")
+
+        if status not in ["Active", "Planned", "Completed"]:
+            abort(400, "Invalid project status")
+
+        project = Project(
+            name=name,
+            description=description,
+            status=status
+        )
+
+        db.session.add(project)
+        db.session.commit()
+
+        return redirect(url_for("projects"))
+
+    project_list = Project.query.order_by(Project.id.desc()).all()
+
+    return render_template(
+        "projects.html", projects=project_list
+    )
+
+
+@app.route("/healthz")
+def health():
+    return jsonify(status="healthy"), 200
+
+
+@app.route("/readyz")
+def readiness():
+    try:
+        db.session.execute(text("SELECT 1"))
+        return jsonify(status="ready"), 200
+    except Exception:
+        db.session.rollback()
+        return jsonify(status="not ready"), 503
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host="0.0.0.0", port=port)

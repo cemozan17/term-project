@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectTrack | Dashboard</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>ProjectTrack</h2>
+        <p class="subtitle">Project Management</p>
+
+        <nav>
+            <a href="/" class="active">Dashboard</a>
+<a href="/projects">Projects</a>            <span>Epics</span>
+            <span>Requirements</span>
+            <span>Sprints</span>
+            <span>Test Cases</span>
+            <span>Test Executions</span>
+        </nav>
+
+        <div class="sidebar-footer">
+            CENG413 Term Project
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <h1>Dashboard</h1>
+            <p>Manage requirements, sprints and tests.</p>
+        </header>
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Projects</h3>
+                <strong>{{ project_count }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Requirements</h3>
+                <strong>0</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Sprints</h3>
+                <strong>0</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Test Cases</h3>
+                <strong>0</strong>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Test Execution Overview</h2>
+
+            <div class="status-grid">
+                <div class="status passed">
+                    <h3>Passed</h3>
+                    <strong>0</strong>
+                </div>
+
+                <div class="status failed">
+                    <h3>Failed</h3>
+                    <strong>0</strong>
+                </div>
+
+                <div class="status waiting">
+                    <h3>Waiting for Tests</h3>
+                    <strong>0</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Recent Projects</h2>
+            {% if recent_projects %}
+    <table>
+        <thead>
+            <tr>
+                <th>Project Name</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in recent_projects %}
+            <tr>
+                <td>{{ project.name }}</td>
+                <td>{{ project.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No projects to display yet.</p>
+{% endif %}
+        </section>
+
+    </main>
+
+</body>
+</html>
