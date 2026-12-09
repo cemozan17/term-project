@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requirements - ProjectTrack</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>ProjectTrack</h2>
+        <p class="subtitle">Project Management</p>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/projects">Projects</a>
+            <a href="/epics">Epics</a>
+            <a href="/requirements" class="active">Requirements</a>
+            <span>Sprints</span>
+            <span>Test Cases</span>
+            <span>Test Executions</span>
+        </nav>
+
+        <div class="sidebar-footer">
+            CENG413 Term Project
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <h1>Requirements</h1>
+            <p>Manage and track project requirements.</p>
+        </header>
+
+        <section class="panel">
+            <h2>Add New Requirement</h2>
+
+            <form method="POST">
+
+                <label for="project_id">Project</label>
+                <select name="project_id" id="project_id" required>
+                    <option value="">Select a project</option>
+                    {% for project in projects %}
+                    <option value="{{ project.id }}">
+                        {{ project.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label for="epic_id">Epic</label>
+                <select name="epic_id" id="epic_id">
+                    <option value="">Select an epic (optional)</option>
+                    {% for epic in epics %}
+                    <option value="{{ epic.id }}"
+                            data-project="{{ epic.project_id }}">
+                        {{ epic.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label for="title">Requirement Title</label>
+                <input type="text" name="title" id="title"
+                       maxlength="150" required>
+
+                <label for="description">Description</label>
+                <textarea name="description"
+                          id="description" rows="4"></textarea>
+
+                <label for="priority">Priority</label>
+                <select name="priority" id="priority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+
+                <label for="status">Status</label>
+                <select name="status" id="status">
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+                <button type="submit">Add Requirement</button>
+
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Requirement List</h2>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Project</th>
+                            <th>Epic</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for requirement, project_name, epic_title in requirements %}
+                        <tr>
+                            <td>{{ requirement.id }}</td>
+                            <td>{{ project_name }}</td>
+                            <td>{{ epic_title or '-' }}</td>
+                            <td>{{ requirement.title }}</td>
+                            <td>{{ requirement.description }}</td>
+                            <td>{{ requirement.priority }}</td>
+                            <td>{{ requirement.status }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7">No requirements found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const projectSelect = document.getElementById("project_id");
+        const epicSelect = document.getElementById("epic_id");
+
+        function filterEpics() {
+            epicSelect.value = "";
+
+            for (const option of epicSelect.options) {
+                if (option.value === "") continue;
+
+                const matches =
+                    option.dataset.project === projectSelect.value;
+
+                option.hidden = !matches;
+                option.disabled = !matches;
+            }
+        }
+
+        projectSelect.addEventListener("change", filterEpics);
+        filterEpics();
+    </script>
+
+</body>
+</html>

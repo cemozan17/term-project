@@ -11,11 +11,13 @@ ProjectTrack is a team project management web application for tracking projects,
 - Local development: activate the virtual environment, install dependencies with `pip install -r requirements.txt`, then run `python app.py`. Open http://127.0.0.1:8080.
 
 ## 3. Existing structure
-- app.py: Flask routes, database configuration, dashboard, projects, epics, health/readiness endpoints.
+- app.py: Flask routes, database configuration, dashboard, projects, epics, requirements, health/readiness endpoints.
 - models.py: Project, Epic, Requirement, Sprint, TestCase, TestExecution models.
 - templates/index.html: dashboard.
 - templates/projects.html: project creation and listing.
 - templates/epics.html: epic creation and listing.
+- templates/requirements.html: requirement creation, listing, project and epic association, priority and status selection.
+
 - static/style.css: shared styling.
 - requirements.txt, .gitignore, README.md.
 
@@ -33,9 +35,11 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Dashboard displays actual project count and recent projects.
 - [x] Projects creation/listing implemented and manually tested.
 - [x] Epics creation/listing implemented and manually tested.
-- [x] Navigation between Dashboard, Projects and Epics implemented.
+- [x] Navigation between Dashboard, Projects, Epics and Requirements implemented.
 - [x] Initial code and Epics changes pushed to GitHub main.
-- [ ] Requirements module.
+- [x] Requirements creation/listing implemented and manually tested.
+- [x] Requirement association with Project and Epic tested.
+- [x] Requirement priority and status selection tested.
 - [ ] Sprints module.
 - [ ] Test Cases module.
 - [ ] Test Executions module.

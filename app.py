@@ -1,8 +1,7 @@
 import os
 from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
 from sqlalchemy import text
-from models import db, Project, Epic
-
+from models import db, Project, Epic, Requirement
 app = Flask(__name__)
 
 database_url = os.environ.get(
@@ -109,7 +108,58 @@ def epics():
         projects=project_list,
         epics=epic_list
     )
+@app.route("/requirements", methods=["GET", "POST"])
+def requirements():
+    if request.method == "POST":
+        project_id = request.form.get("project_id", type=int)
+        epic_id = request.form.get("epic_id", type=int)
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+        priority = request.form.get("priority", "Medium")
+        status = request.form.get("status", "Open")
 
+        if not project_id or not title or len(title) > 150:
+            abort(400)
+
+        if not db.session.get(Project, project_id):
+            abort(400)
+
+        if epic_id:
+            epic = db.session.get(Epic, epic_id)
+            if not epic or epic.project_id != project_id:
+                abort(400)
+
+        requirement = Requirement(
+            project_id=project_id,
+            epic_id=epic_id,
+            title=title,
+            description=description,
+            priority=priority,
+            status=status
+        )
+
+        db.session.add(requirement)
+        db.session.commit()
+
+        return redirect(url_for("requirements"))
+
+    project_list = Project.query.all()
+    epic_list = Epic.query.all()
+
+    requirement_list = db.session.query(
+        Requirement, Project.name, Epic.title
+    ).join(
+        Project, Requirement.project_id == Project.id
+    ).outerjoin(
+        Epic, Requirement.epic_id == Epic.id
+    ).order_by(Requirement.id.desc()).all()
+
+    return render_template(
+        "requirements.html",
+        projects=project_list,
+        epics=epic_list,
+        requirements=requirement_list
+    )
 @app.route("/healthz")
 def health():
     return jsonify(status="healthy"), 200
