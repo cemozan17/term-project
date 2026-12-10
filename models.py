@@ -29,6 +29,7 @@ class Requirement(db.Model):
     epic_id = db.Column(db.Integer, db.ForeignKey("epic.id"))
     title = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text)
+    acceptance_criteria = db.Column(db.Text)
     priority = db.Column(db.String(30), default="Medium")
     status = db.Column(db.String(30), default="Open")
 

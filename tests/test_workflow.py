@@ -78,3 +78,11 @@ def test_project_workflow(application):
     assert b"Archived Accounts" in epics and b"High" in epics
     requirements = client.get("/requirements").data
     assert b"Renamed Portal" in requirements and b"Archived Accounts" in requirements
+    assert client.post("/requirements/1/edit", data=requirement | {
+        "title": "Sign in updated", "acceptance_criteria": "Reject invalid credentials",
+        "priority": "High", "status": "In Progress",
+    }).status_code == 302
+    filtered = client.get("/requirements?project_id=1&priority=High&status=In+Progress").data
+    assert b"Reject invalid credentials" in filtered and b"Sign out" not in filtered
+    assert b"Valid login" in client.get("/test-cases?requirement_id=1").data
+    assert b"Valid login" not in client.get("/test-cases?requirement_id=2").data

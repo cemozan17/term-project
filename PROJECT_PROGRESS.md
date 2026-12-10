@@ -118,7 +118,7 @@ Read this file and the latest repository code before making changes. Treat the c
 | Briefing block | Remaining work |
 |---|---|
 | FR-01–04 | Implemented editing, archival and epic priority. Verified existing SQLite epic records receive Medium priority and preserve their links. |
-| FR-05–08 | Functional requirement acceptance criteria, editing, filtering and linked test details. |
+| FR-05–08 | Implemented acceptance criteria, editing, project/priority/status filters and a linked test view. Verified with the workflow test. |
 | FR-09–13 | Ordered test steps and copying test cases. |
 | FR-14–17 | Add and remove requirements from sprints and allow sprint state changes. |
 | FR-18–24 | Record results per step, retain execution history, derive test and requirement status, and present live sprint status on a board. |
@@ -129,4 +129,4 @@ Status rules from slide 6: a failed step makes the test fail. All steps must pas
 
 Login and role permissions, evidence uploads, and AI-assisted product features are optional. Manager, Business Analyst and QA are workflow participants in the required scenarios.
 
-Current next action: complete functional requirement acceptance criteria, editing, filtering and test traceability (FR-05–08). VibeHub access is pending Agent Access Request approval. Build, push and deploy also need approval under the repository workflow.
+Current next action: implement ordered steps and test case copying (FR-09–13). VibeHub access is pending Agent Access Request approval. Build, push and deploy also need approval under the repository workflow.

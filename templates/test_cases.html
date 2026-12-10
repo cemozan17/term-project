@@ -12,7 +12,7 @@
         <select name="requirement_id" id="requirement_id" required>
             <option value="">Select a requirement</option>
             {% for parent_id, label, context in parents %}
-            <option value="{{ parent_id }}">{{ context }} / {{ label }}</option>
+            <option value="{{ parent_id }}"{% if requirement and requirement.id == parent_id %} selected{% endif %}>{{ context }} / {{ label }}</option>
             {% endfor %}
         </select>
         <label for="title">Title</label>
@@ -25,7 +25,10 @@
     </form>
 </section>
 <section class="panel">
-    <h2>Test Cases List</h2>
+    <h2>{{ "Tests for " ~ requirement.title if requirement else "Test Cases List" }}</h2>
+    {% if requirement %}
+    <a href="{{ url_for('test_cases') }}">All test cases</a>
+    {% endif %}
     <div class="table-scroll" role="region" aria-label="Test cases list" tabindex="0">
         <table>
             <thead>

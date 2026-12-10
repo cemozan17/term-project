@@ -19,15 +19,15 @@
         </header>
 
         <section class="panel">
-            <h2>Add New Requirement</h2>
+            <h2>{{ 'Edit' if editing else 'Add New' }} Requirement</h2>
 
             <form method="POST">
 
                 <label for="project_id">Project</label>
-                <select name="project_id" id="project_id" required>
+                <select name="project_id" id="project_id" required{% if editing %} disabled{% endif %}>
                     <option value="">Select a project</option>
                     {% for project in projects %}
-                    <option value="{{ project.id }}">
+                    <option value="{{ project.id }}"{% if editing and editing.project_id == project.id %} selected{% endif %}>
                         {{ project.name }}
                     </option>
                     {% endfor %}
@@ -38,7 +38,7 @@
                     <option value="">Select an epic (optional)</option>
                     {% for epic in epics %}
                     <option value="{{ epic.id }}"
-                            data-project="{{ epic.project_id }}">
+                            data-project="{{ epic.project_id }}"{% if editing and editing.epic_id == epic.id %} selected{% endif %}>
                         {{ epic.title }}
                     </option>
                     {% endfor %}
@@ -46,33 +46,64 @@
 
                 <label for="title">Requirement Title</label>
                 <input type="text" name="title" id="title"
-                       maxlength="150" required>
+                       maxlength="150" value="{{ editing.title if editing else '' }}" required>
 
                 <label for="description">Description</label>
                 <textarea name="description"
-                          id="description" rows="4"></textarea>
+                          id="description" rows="4">{{ (editing.description or '') if editing else '' }}</textarea>
+
+                <label for="acceptance_criteria">Acceptance Criteria</label>
+                <textarea name="acceptance_criteria" id="acceptance_criteria"
+                          rows="4">{{ (editing.acceptance_criteria or '') if editing else '' }}</textarea>
 
                 <label for="priority">Priority</label>
                 <select name="priority" id="priority">
-                    <option value="Low">Low</option>
-                    <option value="Medium" selected>Medium</option>
-                    <option value="High">High</option>
+                    {% for priority in priorities %}
+                    <option{% if priority == (editing.priority if editing else 'Medium') %} selected{% endif %}>{{ priority }}</option>
+                    {% endfor %}
                 </select>
 
                 <label for="status">Status</label>
                 <select name="status" id="status">
-                    <option value="Open">Open</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Completed">Completed</option>
+                    {% for status in statuses %}
+                    <option{% if status == (editing.status if editing else 'Open') %} selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
                 </select>
 
-                <button type="submit">Add Requirement</button>
+                <button type="submit">{{ 'Save' if editing else 'Add Requirement' }}</button>
+                {% if editing %}
+                <a href="{{ url_for('requirements') }}">Cancel</a>
+                {% endif %}
 
             </form>
         </section>
 
         <section class="panel">
             <h2>Requirement List</h2>
+            <form method="get" action="{{ url_for('requirements') }}">
+                <label for="filter_project">Filter by Project</label>
+                <select name="project_id" id="filter_project">
+                    <option value="">All projects</option>
+                    {% for project in projects %}
+                    <option value="{{ project.id }}"{% if project_filter == project.id %} selected{% endif %}>{{ project.name }}</option>
+                    {% endfor %}
+                </select>
+                <label for="filter_priority">Filter by Priority</label>
+                <select name="priority" id="filter_priority">
+                    <option value="">All priorities</option>
+                    {% for priority in priorities %}
+                    <option{% if priority_filter == priority %} selected{% endif %}>{{ priority }}</option>
+                    {% endfor %}
+                </select>
+                <label for="filter_status">Filter by Status</label>
+                <select name="status" id="filter_status">
+                    <option value="">All statuses</option>
+                    {% for status in statuses %}
+                    <option{% if status_filter == status %} selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Apply Filters</button>
+            </form>
 
                 <div class="table-scroll" role="region" aria-label="Requirements list" tabindex="0">
                     <table>
@@ -83,8 +114,10 @@
                                 <th>Epic</th>
                                 <th>Title</th>
                                 <th>Description</th>
+                                <th>Acceptance Criteria</th>
                                 <th>Priority</th>
                                 <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
@@ -96,12 +129,17 @@
                                 <td>{{ epic_title or '-' }}</td>
                                 <td>{{ requirement.title }}</td>
                                 <td>{{ requirement.description }}</td>
+                                <td>{{ requirement.acceptance_criteria or "-" }}</td>
                                 <td>{{ requirement.priority }}</td>
                                 <td>{{ requirement.status }}</td>
+                                <td>
+                                    <a href="{{ url_for('requirements', requirement_id=requirement.id) }}">Edit</a>
+                                    <a href="{{ url_for('test_cases', requirement_id=requirement.id) }}">Linked tests</a>
+                                </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="7">No requirements found.</td>
+                                <td colspan="9">No requirements found.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -116,8 +154,6 @@
         const epicSelect = document.getElementById("epic_id");
 
         function filterEpics() {
-            epicSelect.value = "";
-
             for (const option of epicSelect.options) {
                 if (option.value === "") continue;
 
@@ -126,6 +162,7 @@
 
                 option.hidden = !matches;
                 option.disabled = !matches;
+                if (!matches && option.selected) epicSelect.value = "";
             }
         }
 

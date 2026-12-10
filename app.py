@@ -26,11 +26,14 @@ db.init_app(app)
 with app.app_context():
     db.create_all()
     with db.engine.begin() as connection:
-        columns = {column["name"] for column in inspect(connection).get_columns("epic")}
+        schema = inspect(connection)
+        columns = {column["name"] for column in schema.get_columns("epic")}
         if "priority" not in columns:
             connection.execute(text(
                 "ALTER TABLE epic ADD COLUMN priority VARCHAR(30) DEFAULT 'Medium' NOT NULL"
             ))
+        if "acceptance_criteria" not in {column["name"] for column in schema.get_columns("requirement")}:
+            connection.execute(text("ALTER TABLE requirement ADD COLUMN acceptance_criteria TEXT"))
 
 
 @app.route("/")
@@ -131,13 +134,16 @@ def epics(epic_id=None):
         epics=epic_list, editing=epic, statuses=EPIC_STATUSES, priorities=PRIORITIES
     )
 @app.route("/requirements", methods=["GET", "POST"])
-def requirements():
+@app.route("/requirements/<int:requirement_id>/edit", methods=["GET", "POST"])
+def requirements(requirement_id=None):
+    requirement = db.get_or_404(Requirement, requirement_id) if requirement_id is not None else None
     if request.method == "POST":
-        project_id = request.form.get("project_id", type=int)
+        project_id = requirement.project_id if requirement else request.form.get("project_id", type=int)
         epic_value = request.form.get("epic_id", "")
         epic_id = request.form.get("epic_id", type=int)
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
+        acceptance_criteria = request.form.get("acceptance_criteria", "").strip()
         priority = request.form.get("priority", "Medium")
         status = request.form.get("status", "Open")
 
@@ -159,16 +165,15 @@ def requirements():
             if not epic or epic.project_id != project_id:
                 abort(400)
 
-        requirement = Requirement(
-            project_id=project_id,
-            epic_id=epic_id,
-            title=title,
-            description=description,
-            priority=priority,
-            status=status
-        )
-
-        db.session.add(requirement)
+        if requirement is None:
+            requirement = Requirement(project_id=project_id)
+            db.session.add(requirement)
+        requirement.epic_id = epic_id
+        requirement.title = title
+        requirement.description = description
+        requirement.acceptance_criteria = acceptance_criteria
+        requirement.priority = priority
+        requirement.status = status
         db.session.commit()
 
         return redirect(url_for("requirements"))
@@ -176,19 +181,32 @@ def requirements():
     project_list = Project.query.all()
     epic_list = Epic.query.all()
 
-    requirement_list = db.session.query(
+    project_filter = request.args.get("project_id", type=int)
+    priority_filter = request.args.get("priority", "")
+    status_filter = request.args.get("status", "")
+    query = db.session.query(
         Requirement, Project.name, Epic.title
     ).join(
         Project, Requirement.project_id == Project.id
     ).outerjoin(
         Epic, Requirement.epic_id == Epic.id
-    ).order_by(Requirement.id.desc()).all()
+    )
+    if project_filter is not None:
+        query = query.filter(Requirement.project_id == project_filter)
+    if priority_filter:
+        query = query.filter(Requirement.priority == priority_filter)
+    if status_filter:
+        query = query.filter(Requirement.status == status_filter)
+    requirement_list = query.order_by(Requirement.id.desc()).all()
 
     return render_template(
         "requirements.html",
         projects=project_list,
         epics=epic_list,
-        requirements=requirement_list
+        requirements=requirement_list, editing=requirement,
+        project_filter=project_filter, priority_filter=priority_filter,
+        status_filter=status_filter, priorities=PRIORITIES,
+        statuses=("Open", "In Progress", "Completed")
     )
 SPRINT_STATUSES = ("Planned", "Active", "Completed")
 
@@ -249,15 +267,22 @@ def test_cases():
             expected_result=expected_result
         ))
         db.session.commit()
-        return redirect(url_for("test_cases"))
+        return redirect(url_for(
+            "test_cases", requirement_id=request.args.get("requirement_id", type=int)
+        ))
 
     parents = db.session.query(Requirement.id, Requirement.title, Project.name).join(
         Project, Requirement.project_id == Project.id
     ).order_by(Project.name, Requirement.title, Requirement.id).all()
-    records = db.session.query(TestCase, Requirement.title, Project.name).join(
+    requirement_filter = request.args.get("requirement_id", type=int)
+    requirement = db.get_or_404(Requirement, requirement_filter) if requirement_filter is not None else None
+    query = db.session.query(TestCase, Requirement.title, Project.name).join(
         Requirement, TestCase.requirement_id == Requirement.id
-    ).join(Project, Requirement.project_id == Project.id).order_by(TestCase.id.desc()).all()
-    return render_template("test_cases.html", parents=parents, records=records)
+    ).join(Project, Requirement.project_id == Project.id)
+    if requirement is not None:
+        query = query.filter(TestCase.requirement_id == requirement.id)
+    records = query.order_by(TestCase.id.desc()).all()
+    return render_template("test_cases.html", parents=parents, records=records, requirement=requirement)
 
 
 TEST_EXECUTION_STATUSES = ("Pending", "Passed", "Failed")
