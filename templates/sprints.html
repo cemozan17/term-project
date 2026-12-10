@@ -41,7 +41,7 @@
                 {% for sprint, project_name in sprints %}
                 <tr>
                     <td>{{ project_name }}</td>
-                    <td>{{ sprint.name }}</td>
+                    <td><a href="{{ url_for('manage_sprint', sprint_id=sprint.id) }}">{{ sprint.name }}</a></td>
                     <td>{{ sprint.start_date or '—' }}</td>
                     <td>{{ sprint.end_date or '—' }}</td>
                     <td>{{ sprint.status }}</td>

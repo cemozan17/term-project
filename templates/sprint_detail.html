@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ sprint.name }}{% endblock %}
+{% block content %}
+<header>
+    <h1>{{ sprint.name }}</h1>
+    <p><a href="{{ url_for('sprints') }}">All sprints</a></p>
+</header>
+<section class="panel">
+    <h2>Sprint Status</h2>
+    <form method="post">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            {% for status in statuses %}
+            <option{% if status == sprint.status %} selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Save Status</button>
+    </form>
+</section>
+<section class="panel">
+    <h2>Add Requirement</h2>
+    {% if available %}
+    <form method="post" action="{{ url_for('change_sprint_requirements', sprint_id=sprint.id) }}">
+        <label for="requirement_id">Requirement</label>
+        <select id="requirement_id" name="requirement_id" required>
+            <option value="">Select a requirement</option>
+            {% for requirement in available %}
+            <option value="{{ requirement.id }}">{{ requirement.title }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" name="action" value="add">Add to Sprint</button>
+    </form>
+    {% else %}
+    <p>No unassigned requirements from this project.</p>
+    {% endif %}
+</section>
+<section class="panel">
+    <h2>Sprint Requirements</h2>
+    <div class="table-scroll" role="region" aria-label="Sprint requirements" tabindex="0">
+        <table>
+            <thead><tr><th>Requirement</th><th>Priority</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for requirement in sprint.requirements %}
+                <tr>
+                    <td><a href="{{ url_for('requirements', requirement_id=requirement.id) }}">{{ requirement.title }}</a></td>
+                    <td>{{ requirement.priority }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('change_sprint_requirements', sprint_id=sprint.id) }}">
+                            <input type="hidden" name="requirement_id" value="{{ requirement.id }}">
+                            <button type="submit" name="action" value="remove" aria-label="Remove {{ requirement.title }}">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">No requirements in this sprint.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

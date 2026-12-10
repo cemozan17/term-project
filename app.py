@@ -266,6 +266,51 @@ def sprints():
     )
 
 
+@app.route("/sprints/<int:sprint_id>", methods=["GET", "POST"])
+def manage_sprint(sprint_id):
+    sprint = db.get_or_404(Sprint, sprint_id)
+    if request.method == "POST":
+        status = request.form.get("status")
+        if status not in SPRINT_STATUSES:
+            abort(400, "Invalid sprint status")
+        sprint.status = status
+        db.session.commit()
+        return redirect(url_for("manage_sprint", sprint_id=sprint.id))
+
+    assigned_ids = {requirement.id for requirement in sprint.requirements}
+    available = Requirement.query.filter_by(project_id=sprint.project_id).order_by(
+        Requirement.title, Requirement.id
+    ).all()
+    return render_template(
+        "sprint_detail.html", sprint=sprint, statuses=SPRINT_STATUSES,
+        available=[requirement for requirement in available if requirement.id not in assigned_ids]
+    )
+
+
+@app.post("/sprints/<int:sprint_id>/requirements")
+def change_sprint_requirements(sprint_id):
+    with db.session.begin():
+        sprint = db.session.execute(
+            db.select(Sprint).where(Sprint.id == sprint_id).with_for_update()
+        ).scalar_one_or_none()
+        if sprint is None:
+            abort(404)
+        requirement_id = request.form.get("requirement_id", type=int)
+        requirement = db.session.get(Requirement, requirement_id) if requirement_id else None
+        action = request.form.get("action")
+        if requirement is None or requirement.project_id != sprint.project_id:
+            abort(400, "Select a requirement from the sprint project")
+        if action == "add":
+            if requirement not in sprint.requirements:
+                sprint.requirements.append(requirement)
+        elif action == "remove":
+            if requirement in sprint.requirements:
+                sprint.requirements.remove(requirement)
+        else:
+            abort(400, "Invalid membership action")
+    return redirect(url_for("manage_sprint", sprint_id=sprint_id))
+
+
 @app.route("/test-cases", methods=["GET", "POST"])
 def test_cases():
     if request.method == "POST":

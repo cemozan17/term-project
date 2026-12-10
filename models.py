@@ -34,6 +34,13 @@ class Requirement(db.Model):
     status = db.Column(db.String(30), default="Open")
 
 
+sprint_requirement = db.Table(
+    "sprint_requirement",
+    db.Column("sprint_id", db.ForeignKey("sprint.id"), primary_key=True),
+    db.Column("requirement_id", db.ForeignKey("requirement.id"), primary_key=True),
+)
+
+
 class Sprint(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     project_id = db.Column(
@@ -43,6 +50,9 @@ class Sprint(db.Model):
     start_date = db.Column(db.Date)
     end_date = db.Column(db.Date)
     status = db.Column(db.String(30), default="Planned")
+    requirements = db.relationship(
+        "Requirement", secondary=sprint_requirement, order_by="Requirement.id"
+    )
 
 
 class TestCase(db.Model):
