@@ -47,7 +47,7 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Verify full navigation, input validation, persistence and module relationships.
 - [x] Improve table readability on narrow screens.
 - [ ] Confirm any additional required CRUD, roles or workflow features against assignment.
-- [ ] Dockerfile, .dockerignore and production server configuration.
+- [x] Dockerfile, .dockerignore and production server configuration.
 - [ ] Verify /healthz and /readyz, environment configuration and PostgreSQL integration.
 - [ ] VibeHub build, security scan, deployment and live smoke tests.
 - [ ] Complete README and presentation preparation.
@@ -106,4 +106,6 @@ Read this file and the latest repository code before making changes. Treat the c
 
 | Improve table readability on narrow screens | Verified focusable scroll regions across all pages and passing workflow test; visual viewport verification remains open | Assignment review and container setup |
 
-Current next action: Assignment review and container setup.
+| Dockerfile, .dockerignore and production server configuration | Verified non-root Gunicorn startup and PORT binding with the configured command; image build awaits approval | PostgreSQL and probe verification |
+
+Current next action: PostgreSQL and probe verification.

@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8080
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt \
+    && groupadd --system projecttrack \
+    && useradd --system --gid projecttrack projecttrack
+
+COPY app.py models.py ./
+COPY static/ static/
+COPY templates/ templates/
+
+USER projecttrack
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/healthz', timeout=3).close()"]
+CMD ["sh", "-c", ": \"${DATABASE_URL:?Set DATABASE_URL for persistent storage}\"; exec gunicorn --no-control-socket --bind \"0.0.0.0:${PORT}\" --access-logfile - --error-logfile - app:app"]
