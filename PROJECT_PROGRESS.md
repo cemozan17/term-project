@@ -1,7 +1,8 @@
 # ProjectTrack — CENG413 Term Project
 
 ## 1. Purpose and scope
-ProjectTrack is a team project management web application for tracking projects, epics, requirements, sprints, test cases and test execution results. It is separate from any graduation project. Confirm detailed course requirements against the instructor's assignment before declaring completion.
+ProjectTrack is a team project management web application for tracking projects, epics, requirements, sprints, test cases and test execution results.
+The instructor's [term project briefing](https://github.com/mehmet-kahraman/okan-uni-ceng413/blob/main/Term%20Project/TermProject.pptx) defines the required workflow. The Go showcase prompt in the same folder is an example for a different application.
 
 ## 2. Technology and repository
 - Python, Flask, Flask-SQLAlchemy, Jinja2, HTML and CSS.
@@ -46,7 +47,7 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Connect remaining dashboard counters to database queries.
 - [x] Verify full navigation, input validation, persistence and module relationships.
 - [x] Improve table readability on narrow screens.
-- [ ] Confirm any additional required CRUD, roles or workflow features against assignment.
+- [x] Confirm any additional required CRUD, roles or workflow features against assignment.
 - [x] Dockerfile, .dockerignore and production server configuration.
 - [x] Verify /healthz and /readyz, environment configuration and PostgreSQL integration.
 - [ ] VibeHub build, security scan, deployment and live smoke tests.
@@ -112,4 +113,20 @@ Read this file and the latest repository code before making changes. Treat the c
 
 | Complete README and presentation preparation | Documented local and container setup, tests, health probes and a six-step demo walkthrough | Confirm the instructor brief and obtain approval for build, push and VibeHub deployment |
 
-Current next action: Confirm the instructor brief and obtain approval for build, push and VibeHub deployment.
+## 12. Remaining requirements from the course briefing
+
+| Briefing block | Remaining work |
+|---|---|
+| FR-01–04 | Project and epic editing and archival, and epic priority. |
+| FR-05–08 | Functional requirement acceptance criteria, editing, filtering and linked test details. |
+| FR-09–13 | Ordered test steps and copying test cases. |
+| FR-14–17 | Add and remove requirements from sprints and allow sprint state changes. |
+| FR-18–24 | Record results per step, retain execution history, derive test and requirement status, and present live sprint status on a board. |
+| Engineering | Unit-test status rules, add a CI pipeline with a security check, pin the base image, configure resource limits, and publish using a VibeHub database. |
+| Documentation and demo | Maintain an AI use log and demonstrate how a failed step changes requirement and sprint status. |
+
+Status rules from slide 6: a failed step makes the test fail. All steps must pass for a test to pass. A failed test makes its requirement fail. All linked tests must pass for the requirement to be verified. Requirements with tests still to run wait for tests.
+
+Login and role permissions, evidence uploads, and AI-assisted product features are optional. Manager, Business Analyst and QA are workflow participants in the required scenarios.
+
+Current next action: close FR-01–04 locally. VibeHub access is pending Agent Access Request approval. Build, push and deploy also need approval under the repository workflow.
