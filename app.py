@@ -120,6 +120,7 @@ def epics():
 def requirements():
     if request.method == "POST":
         project_id = request.form.get("project_id", type=int)
+        epic_value = request.form.get("epic_id", "")
         epic_id = request.form.get("epic_id", type=int)
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
@@ -132,7 +133,14 @@ def requirements():
         if not db.session.get(Project, project_id):
             abort(400)
 
-        if epic_id:
+        if priority not in ("Low", "Medium", "High"):
+            abort(400, "Invalid requirement priority")
+        if status not in ("Open", "In Progress", "Completed"):
+            abort(400, "Invalid requirement status")
+
+        if epic_value:
+            if not epic_id:
+                abort(400, "Select a valid epic")
             epic = db.session.get(Epic, epic_id)
             if not epic or epic.project_id != project_id:
                 abort(400)
