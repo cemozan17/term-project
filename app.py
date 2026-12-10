@@ -1,7 +1,8 @@
 import os
+from datetime import date
 from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
 from sqlalchemy import text
-from models import db, Project, Epic, Requirement
+from models import db, Project, Epic, Requirement, Sprint
 app = Flask(__name__)
 
 database_url = os.environ.get(
@@ -160,6 +161,47 @@ def requirements():
         epics=epic_list,
         requirements=requirement_list
     )
+SPRINT_STATUSES = ("Planned", "Active", "Completed")
+
+
+@app.route("/sprints", methods=["GET", "POST"])
+def sprints():
+    if request.method == "POST":
+        project_id = request.form.get("project_id", type=int)
+        name = request.form.get("name", "").strip()
+        status = request.form.get("status", "Planned")
+
+        if not project_id or not db.session.get(Project, project_id):
+            abort(400, "Select a valid project")
+        if not name or len(name) > 100:
+            abort(400, "Invalid sprint name")
+        if status not in SPRINT_STATUSES:
+            abort(400, "Invalid sprint status")
+
+        try:
+            start_date = date.fromisoformat(request.form.get("start_date", ""))
+            end_date = date.fromisoformat(request.form.get("end_date", ""))
+        except ValueError:
+            abort(400, "Enter valid start and end dates")
+        if end_date < start_date:
+            abort(400, "End date must be on or after the start date")
+
+        db.session.add(Sprint(
+            project_id=project_id, name=name, start_date=start_date,
+            end_date=end_date, status=status
+        ))
+        db.session.commit()
+        return redirect(url_for("sprints"))
+
+    sprint_list = db.session.query(Sprint, Project.name).join(
+        Project, Sprint.project_id == Project.id
+    ).order_by(Sprint.id.desc()).all()
+    return render_template(
+        "sprints.html", projects=Project.query.order_by(Project.name).all(),
+        sprints=sprint_list, statuses=SPRINT_STATUSES
+    )
+
+
 @app.route("/healthz")
 def health():
     return jsonify(status="healthy"), 200

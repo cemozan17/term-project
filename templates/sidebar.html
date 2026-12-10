@@ -1,0 +1,14 @@
+<aside class="sidebar">
+    <h2>ProjectTrack</h2>
+    <p class="subtitle">Project Management</p>
+    <nav>
+        <a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} class="active" aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{{ url_for('projects') }}"{% if request.endpoint == 'projects' %} class="active" aria-current="page"{% endif %}>Projects</a>
+        <a href="{{ url_for('epics') }}"{% if request.endpoint == 'epics' %} class="active" aria-current="page"{% endif %}>Epics</a>
+        <a href="{{ url_for('requirements') }}"{% if request.endpoint == 'requirements' %} class="active" aria-current="page"{% endif %}>Requirements</a>
+        <a href="{{ url_for('sprints') }}"{% if request.endpoint == 'sprints' %} class="active" aria-current="page"{% endif %}>Sprints</a>
+        <span>Test Cases</span>
+        <span>Test Executions</span>
+    </nav>
+    <div class="sidebar-footer">CENG413 Term Project</div>
+</aside>

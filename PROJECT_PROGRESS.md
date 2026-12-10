@@ -40,7 +40,7 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Requirements creation/listing implemented and manually tested.
 - [x] Requirement association with Project and Epic tested.
 - [x] Requirement priority and status selection tested.
-- [ ] Sprints module.
+- [x] Sprints module.
 - [ ] Test Cases module.
 - [ ] Test Executions module.
 - [ ] Connect remaining dashboard counters to database queries.
@@ -94,4 +94,6 @@ Read this file and the latest repository code before making changes. Treat the c
 | Initial setup and Projects | Implemented, manually tested, pushed (cf65df7) | Epics |
 | Epics | Implemented, manually tested, pushed (d3b0986) | Requirements, after team coordination |
 
-Current next action: synchronize the repository, agree on task ownership and begin Requirements. This document was prepared from the development conversation; verify against current repository contents and assignment before proceeding.
+| Sprints module | Verified creation, project association, validation and navigation with Flask test client | Test Cases |
+
+Current next action: Test Cases.
