@@ -30,6 +30,9 @@ with app.app_context():
 @app.route("/")
 def home():
     project_count = Project.query.count()
+    execution_counts = dict(db.session.query(
+        TestExecution.status, db.func.count(TestExecution.id)
+    ).group_by(TestExecution.status).all())
     recent_projects = Project.query.order_by(
         Project.id.desc()
     ).limit(5).all()
@@ -37,6 +40,10 @@ def home():
     return render_template(
         "index.html",
         project_count=project_count,
+        requirement_count=Requirement.query.count(),
+        active_sprint_count=Sprint.query.filter_by(status="Active").count(),
+        test_case_count=TestCase.query.count(),
+        execution_counts=execution_counts,
         recent_projects=recent_projects
     )
 

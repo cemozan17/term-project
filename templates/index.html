@@ -26,17 +26,17 @@
 
             <div class="stat-card">
                 <h3>Requirements</h3>
-                <strong>0</strong>
+                <strong>{{ requirement_count }}</strong>
             </div>
 
             <div class="stat-card">
                 <h3>Active Sprints</h3>
-                <strong>0</strong>
+                <strong>{{ active_sprint_count }}</strong>
             </div>
 
             <div class="stat-card">
                 <h3>Test Cases</h3>
-                <strong>0</strong>
+                <strong>{{ test_case_count }}</strong>
             </div>
         </section>
 
@@ -46,17 +46,17 @@
             <div class="status-grid">
                 <div class="status passed">
                     <h3>Passed</h3>
-                    <strong>0</strong>
+                    <strong>{{ execution_counts.get("Passed", 0) }}</strong>
                 </div>
 
                 <div class="status failed">
                     <h3>Failed</h3>
-                    <strong>0</strong>
+                    <strong>{{ execution_counts.get("Failed", 0) }}</strong>
                 </div>
 
                 <div class="status waiting">
-                    <h3>Waiting for Tests</h3>
-                    <strong>0</strong>
+                    <h3>Pending</h3>
+                    <strong>{{ execution_counts.get("Pending", 0) }}</strong>
                 </div>
             </div>
         </section>
