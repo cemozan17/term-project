@@ -134,6 +134,7 @@ Login and role permissions, evidence uploads, and AI-assisted product features a
 - GitHub Actions verification succeeded for 70df8d6.
 - A locally built image ran as non-root against PostgreSQL and returned HTTP 200 for the dashboard and both health probes.
 - VibeHub build 20261210.1 stopped at the image security gate. Updated the Debian glibc, OpenSSL and zstd packages and pip targeted by the scan.
+- VibeHub build 20261210.2 cleared the original findings but found an older setuptools copy vendored by pip. The runtime image now removes pip and the bundled installer after dependency installation.
 - The managed PostgreSQL component must be installed and linked to the web service by a project maintainer in VibeHub.
 
 Current next action: rescan the corrected image, verify the managed PostgreSQL link and deploy after the build gate succeeds.
