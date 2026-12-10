@@ -19,26 +19,22 @@
         </header>
 
         <section class="panel">
-            <h2>Add New Project</h2>
-
-            <form method="POST" action="/projects">
-
-                <label>Project Name</label>
-                <input type="text" name="name"
-                       maxlength="150" required>
-
-                <label>Description</label>
-                <textarea name="description" rows="4"></textarea>
-
-                <label>Status</label>
-                <select name="status">
-                    <option value="Active">Active</option>
-                    <option value="Planned">Planned</option>
-                    <option value="Completed">Completed</option>
+            <h2>{{ 'Edit' if editing else 'Add New' }} Project</h2>
+            <form method="post">
+                <label for="name">Project Name</label>
+                <input id="name" name="name" maxlength="150" value="{{ editing.name if editing else '' }}" required>
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4">{{ (editing.description or '') if editing else '' }}</textarea>
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    {% for status in statuses %}
+                    <option{% if status == (editing.status if editing else 'Active') %} selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
                 </select>
-
-                <button type="submit">Add Project</button>
-
+                <button type="submit">{{ 'Save' if editing else 'Add Project' }}</button>
+                {% if editing %}
+                <a href="{{ url_for('projects') }}">Cancel</a>
+                {% endif %}
             </form>
         </section>
 
@@ -53,6 +49,7 @@
                             <th>Project Name</th>
                             <th>Description</th>
                             <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
 
@@ -63,10 +60,11 @@
                             <td>{{ project.name }}</td>
                             <td>{{ project.description }}</td>
                             <td>{{ project.status }}</td>
+                            <td><a href="{{ url_for('projects', project_id=project.id) }}">Edit</a></td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="4">No projects found.</td>
+                            <td colspan="5">No projects found.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

@@ -1,7 +1,7 @@
 import os
 from datetime import date, datetime
 from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from models import db, Project, Epic, Requirement, Sprint, TestCase, TestExecution
 app = Flask(__name__)
 
@@ -25,6 +25,12 @@ db.init_app(app)
 
 with app.app_context():
     db.create_all()
+    with db.engine.begin() as connection:
+        columns = {column["name"] for column in inspect(connection).get_columns("epic")}
+        if "priority" not in columns:
+            connection.execute(text(
+                "ALTER TABLE epic ADD COLUMN priority VARCHAR(30) DEFAULT 'Medium' NOT NULL"
+            ))
 
 
 @app.route("/")
@@ -47,8 +53,15 @@ def home():
         recent_projects=recent_projects
     )
 
+PROJECT_STATUSES = ("Active", "Planned", "Completed", "Archived")
+EPIC_STATUSES = ("Open", "In Progress", "Completed", "Archived")
+PRIORITIES = ("Low", "Medium", "High")
+
+
 @app.route("/projects", methods=["GET", "POST"])
-def projects():
+@app.route("/projects/<int:project_id>/edit", methods=["GET", "POST"])
+def projects(project_id=None):
+    project = db.get_or_404(Project, project_id) if project_id is not None else None
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         description = request.form.get("description", "").strip()
@@ -57,16 +70,15 @@ def projects():
         if not name or len(name) > 150:
             abort(400, "Invalid project name")
 
-        if status not in ["Active", "Planned", "Completed"]:
+        if status not in PROJECT_STATUSES:
             abort(400, "Invalid project status")
 
-        project = Project(
-            name=name,
-            description=description,
-            status=status
-        )
-
-        db.session.add(project)
+        if project is None:
+            project = Project()
+            db.session.add(project)
+        project.name = name
+        project.description = description
+        project.status = status
         db.session.commit()
 
         return redirect(url_for("projects"))
@@ -74,13 +86,15 @@ def projects():
     project_list = Project.query.order_by(Project.id.desc()).all()
 
     return render_template(
-        "projects.html", projects=project_list
+        "projects.html", projects=project_list, editing=project, statuses=PROJECT_STATUSES
     )
 
 @app.route("/epics", methods=["GET", "POST"])
-def epics():
+@app.route("/epics/<int:epic_id>/edit", methods=["GET", "POST"])
+def epics(epic_id=None):
+    epic = db.get_or_404(Epic, epic_id) if epic_id is not None else None
     if request.method == "POST":
-        project_id = request.form.get("project_id", type=int)
+        project_id = epic.project_id if epic else request.form.get("project_id", type=int)
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
         status = request.form.get("status", "Open")
@@ -91,17 +105,17 @@ def epics():
         if not project_id or not db.session.get(Project, project_id):
             abort(400)
 
-        if status not in ["Open", "In Progress", "Completed"]:
-            abort(400)
+        priority = request.form.get("priority", "Medium")
+        if status not in EPIC_STATUSES or priority not in PRIORITIES:
+            abort(400, "Invalid epic status or priority")
 
-        epic = Epic(
-            project_id=project_id,
-            title=title,
-            description=description,
-            status=status
-        )
-
-        db.session.add(epic)
+        if epic is None:
+            epic = Epic(project_id=project_id)
+            db.session.add(epic)
+        epic.title = title
+        epic.description = description
+        epic.status = status
+        epic.priority = priority
         db.session.commit()
 
         return redirect(url_for("epics"))
@@ -114,7 +128,7 @@ def epics():
     return render_template(
         "epics.html",
         projects=project_list,
-        epics=epic_list
+        epics=epic_list, editing=epic, statuses=EPIC_STATUSES, priorities=PRIORITIES
     )
 @app.route("/requirements", methods=["GET", "POST"])
 def requirements():
@@ -133,7 +147,7 @@ def requirements():
         if not db.session.get(Project, project_id):
             abort(400)
 
-        if priority not in ("Low", "Medium", "High"):
+        if priority not in PRIORITIES:
             abort(400, "Invalid requirement priority")
         if status not in ("Open", "In Progress", "Completed"):
             abort(400, "Invalid requirement status")

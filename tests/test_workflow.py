@@ -62,3 +62,19 @@ def test_project_workflow(application):
     assert re.findall(rb"<strong>(\d+)</strong>", client.get("/").data) == [
         b"2", b"2", b"1", b"1", b"1", b"0", b"0",
     ]
+
+    assert client.get("/projects/1/edit").status_code == 200
+    assert client.post("/projects/1/edit", data={
+        "name": "Renamed Portal", "status": "Archived",
+    }).status_code == 302
+    assert client.post("/epics/1/edit", data={
+        "title": "Archived Accounts", "priority": "Invalid", "status": "Archived",
+    }).status_code == 400
+    assert client.post("/epics/1/edit", data={
+        "title": "Archived Accounts", "priority": "High", "status": "Archived",
+        "project_id": 2,
+    }).status_code == 302
+    epics = client.get("/epics").data
+    assert b"Archived Accounts" in epics and b"High" in epics
+    requirements = client.get("/requirements").data
+    assert b"Renamed Portal" in requirements and b"Archived Accounts" in requirements

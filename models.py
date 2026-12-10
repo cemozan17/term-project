@@ -17,6 +17,7 @@ class Epic(db.Model):
     )
     title = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text)
+    priority = db.Column(db.String(30), nullable=False, server_default="Medium")
     status = db.Column(db.String(30), default="Open")
 
 
