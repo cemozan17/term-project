@@ -5,13 +5,13 @@ ProjectTrack is a team project management web application for tracking projects,
 
 ## 2. Technology and repository
 - Python, Flask, Flask-SQLAlchemy, Jinja2, HTML and CSS.
-- SQLite for local development; PostgreSQL support through DATABASE_URL is prepared but production connectivity is not yet verified.
+- SQLite for local development; PostgreSQL 17 verified in a local integration run through DATABASE_URL. Live deployment connectivity is pending.
 - Repository: https://github.com/cemozan17/term-project
-- Shared branch: main. Last confirmed commit: d3b0986 (Add Epic management module and navigation links).
+- Shared branch: main.
 - Local development: activate the virtual environment, install dependencies with `pip install -r requirements.txt`, then run `python app.py`. Open http://127.0.0.1:8080.
 
 ## 3. Existing structure
-- app.py: Flask routes, database configuration, dashboard, projects, epics, requirements, health/readiness endpoints.
+- app.py: Flask routes, database configuration, dashboard, projects, epics, requirements, sprints, test cases, test executions, and health/readiness endpoints.
 - models.py: Project, Epic, Requirement, Sprint, TestCase, TestExecution models.
 - templates/index.html: dashboard.
 - templates/projects.html: project creation and listing.
@@ -50,7 +50,7 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Dockerfile, .dockerignore and production server configuration.
 - [x] Verify /healthz and /readyz, environment configuration and PostgreSQL integration.
 - [ ] VibeHub build, security scan, deployment and live smoke tests.
-- [ ] Complete README and presentation preparation.
+- [x] Complete README and presentation preparation.
 
 ## 6. Suggested implementation order
 1. Requirements: select project, optionally select an epic belonging to that project, enter title, description, priority and status; save and list records. Validate foreign keys and project/epic consistency on the server.
@@ -66,7 +66,7 @@ For each module, inspect existing models and routes first, implement backend and
 - Created project: Online Shopping System; status Active. Appeared in project list, dashboard count became 1, recent projects displayed it.
 - Created epic: User Authentication; linked to Online Shopping System; description: User registration, login and logout functionality.; status Open. Appeared in Epic List and visible form fields cleared.
 - These are local manual positive-path tests, not comprehensive automated tests. Local SQLite test records are not expected to be shared via GitHub.
-- Known UI issue: table words wrap awkwardly on narrow screens.
+- Tables now have focusable horizontal scroll regions. A narrow-viewport visual check remains open.
 
 ## 8. Team and Git workflow
 - Çağla has implemented the initial application, dashboard project data, Projects and Epics. Remaining task ownership should be agreed by the team; do not assume assignments are final.
@@ -78,7 +78,7 @@ For each module, inspect existing models and routes first, implement backend and
 - Commit with a descriptive message; push only after testing and team/user approval. Update this progress file in the same commit where practical.
 
 ## 9. VibeHub and delivery
-- VibeHub MCP connection was previously established; current authorization may need renewal.
+- VibeHub MCP returned AAT_APPROVAL_WAITING. An existing Agent Access Request is pending in the VibeHub project.
 - Use environment variables for configuration, no secrets in GitHub, non-root Docker container, port 8080 (respect PORT), health/readiness endpoints, production WSGI server and graceful shutdown.
 - Keep runtime stateless; use external database for persistent production data.
 - Build, review security findings, resolve blockers, then deploy with approval. Verify live application and endpoints.
@@ -110,4 +110,6 @@ Read this file and the latest repository code before making changes. Treat the c
 
 | Verify /healthz and /readyz, environment configuration and PostgreSQL integration | Gunicorn with PORT override and PostgreSQL 17 persisted a project. Healthy probes returned 200; PostgreSQL outage returned readiness 503 and liveness 200. SIGTERM shut down Gunicorn cleanly | README and demo preparation; coordinate VibeHub approval |
 
-Current next action: README and demo preparation; coordinate VibeHub approval.
+| Complete README and presentation preparation | Documented local and container setup, tests, health probes and a six-step demo walkthrough | Confirm the instructor brief and obtain approval for build, push and VibeHub deployment |
+
+Current next action: Confirm the instructor brief and obtain approval for build, push and VibeHub deployment.
