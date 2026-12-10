@@ -2,8 +2,12 @@ import os
 from datetime import date, datetime
 from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
 from sqlalchemy import inspect, text
-from models import db, Project, Epic, Requirement, Sprint, TestCase, TestExecution
+from models import db, Project, Epic, Requirement, Sprint, TestCase, TestExecution, TestStep
 app = Flask(__name__)
+
+
+def split_test_steps(value):
+    return [line.strip() for line in (value or "").splitlines() if line.strip()]
 
 database_url = os.environ.get(
     "DATABASE_URL", "sqlite:///projecttrack.db"
@@ -34,6 +38,19 @@ with app.app_context():
             ))
         if "acceptance_criteria" not in {column["name"] for column in schema.get_columns("requirement")}:
             connection.execute(text("ALTER TABLE requirement ADD COLUMN acceptance_criteria TEXT"))
+        stored_steps = db.select(TestStep.id).where(TestStep.test_case_id == TestCase.id)
+        legacy_cases = connection.execute(
+            db.select(TestCase.id, TestCase.steps).where(
+                TestCase.steps.is_not(None), ~stored_steps.exists()
+            )
+        ).all()
+        for case_id, steps in legacy_cases:
+            records = [
+                {"test_case_id": case_id, "position": position, "instruction": step}
+                for position, step in enumerate(split_test_steps(steps), 1)
+            ]
+            if records:
+                connection.execute(TestStep.__table__.insert(), records)
 
 
 @app.route("/")
@@ -254,7 +271,7 @@ def test_cases():
     if request.method == "POST":
         requirement_id = request.form.get("requirement_id", type=int)
         title = request.form.get("title", "").strip()
-        steps = request.form.get("steps", "").strip()
+        steps = split_test_steps(request.form.get("steps", ""))
         expected_result = request.form.get("expected_result", "").strip()
 
         if not requirement_id or not db.session.get(Requirement, requirement_id):
@@ -263,8 +280,12 @@ def test_cases():
             abort(400, "Enter a title, steps and expected result")
 
         db.session.add(TestCase(
-            requirement_id=requirement_id, title=title, steps=steps,
-            expected_result=expected_result
+            requirement_id=requirement_id, title=title,
+            expected_result=expected_result,
+            ordered_steps=[
+                TestStep(position=position, instruction=step)
+                for position, step in enumerate(steps, 1)
+            ]
         ))
         db.session.commit()
         return redirect(url_for(
@@ -286,6 +307,24 @@ def test_cases():
 
 
 TEST_EXECUTION_STATUSES = ("Pending", "Passed", "Failed")
+
+
+@app.post("/test-cases/<int:case_id>/copy")
+def copy_test_case(case_id):
+    source = db.get_or_404(TestCase, case_id)
+    suffix = " (copy)"
+    copy = TestCase(
+        requirement_id=source.requirement_id,
+        title=source.title[:150 - len(suffix)] + suffix,
+        expected_result=source.expected_result,
+        ordered_steps=[
+            TestStep(position=step.position, instruction=step.instruction)
+            for step in source.ordered_steps
+        ]
+    )
+    db.session.add(copy)
+    db.session.commit()
+    return redirect(url_for("test_cases", requirement_id=source.requirement_id))
 
 
 @app.route("/test-executions", methods=["GET", "POST"])

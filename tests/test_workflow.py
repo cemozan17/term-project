@@ -43,7 +43,8 @@ def test_project_workflow(application):
         ("/requirements", requirement | {"epic_id": "", "title": "Sign out"}, b"Sign out"),
         ("/sprints", {"project_id": 1, "name": "Sprint One", "status": "Active",
                       "start_date": "2026-12-10", "end_date": "2026-12-12"}, b"Sprint One"),
-        ("/test-cases", {"requirement_id": 1, "title": "Valid login", "steps": "Submit credentials",
+        ("/test-cases", {"requirement_id": 1, "title": "Valid login",
+                         "steps": "Open sign-in page\n\nSubmit credentials",
                          "expected_result": "Dashboard opens"}, b"Portal / Sign in"),
         ("/test-executions", {"test_case_id": 1, "status": "Passed",
                               "actual_result": "Dashboard opened",
@@ -86,3 +87,12 @@ def test_project_workflow(application):
     assert b"Reject invalid credentials" in filtered and b"Sign out" not in filtered
     assert b"Valid login" in client.get("/test-cases?requirement_id=1").data
     assert b"Valid login" not in client.get("/test-cases?requirement_id=2").data
+    copy = client.post("/test-cases/1/copy", follow_redirects=True)
+    assert b"Valid login (copy)" in copy.data
+    from models import TestCase
+
+    original, duplicate = TestCase.query.order_by(TestCase.id).all()
+    assert [step.instruction for step in duplicate.ordered_steps] == [
+        "Open sign-in page", "Submit credentials",
+    ]
+    assert duplicate.ordered_steps[0].id != original.ordered_steps[0].id

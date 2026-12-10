@@ -17,7 +17,7 @@
         </select>
         <label for="title">Title</label>
         <input name="title" id="title" maxlength="150" required>
-        <label for="steps">Steps</label>
+        <label for="steps">Steps (one per line, in execution order)</label>
         <textarea name="steps" id="steps" rows="4" required></textarea>
         <label for="expected_result">Expected Result</label>
         <textarea name="expected_result" id="expected_result" rows="3" required></textarea>
@@ -32,18 +32,33 @@
     <div class="table-scroll" role="region" aria-label="Test cases list" tabindex="0">
         <table>
             <thead>
-                <tr><th>Requirement</th><th>Title</th><th>Steps</th><th>Expected Result</th></tr>
+                <tr><th>Requirement</th><th>Title</th><th>Steps</th><th>Expected Result</th><th>Actions</th></tr>
             </thead>
             <tbody>
                 {% for record, label, context in records %}
                 <tr>
                     <td>{{ context }} / {{ label }}</td>
                     <td>{{ record.title or '—' }}</td>
-                    <td>{{ record.steps or '—' }}</td>
+                    <td>
+                        {% if record.ordered_steps %}
+                        <ol class="test-steps">
+                            {% for step in record.ordered_steps %}
+                            <li>{{ step.instruction }}</li>
+                            {% endfor %}
+                        </ol>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
                     <td>{{ record.expected_result or '—' }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('copy_test_case', case_id=record.id) }}">
+                            <button type="submit">Copy</button>
+                        </form>
+                    </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="4">No test cases found.</td></tr>
+                <tr><td colspan="5">No test cases found.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

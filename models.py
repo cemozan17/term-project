@@ -53,6 +53,20 @@ class TestCase(db.Model):
     title = db.Column(db.String(150), nullable=False)
     steps = db.Column(db.Text)
     expected_result = db.Column(db.Text)
+    ordered_steps = db.relationship(
+        "TestStep", order_by="TestStep.position", cascade="all, delete-orphan"
+    )
+
+
+class TestStep(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    test_case_id = db.Column(
+        db.Integer, db.ForeignKey("test_case.id"), nullable=False
+    )
+    position = db.Column(db.Integer, nullable=False)
+    instruction = db.Column(db.Text, nullable=False)
+
+    __table_args__ = (db.UniqueConstraint("test_case_id", "position"),)
 
 
 class TestExecution(db.Model):

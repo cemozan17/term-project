@@ -247,6 +247,10 @@ table {
     font-size: 14px;
 }
 
+.test-steps {
+    padding-inline-start: 1.5em;
+}
+
 th,
 td {
     padding: 14px;
