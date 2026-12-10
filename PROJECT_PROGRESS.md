@@ -48,7 +48,7 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Improve table readability on narrow screens.
 - [ ] Confirm any additional required CRUD, roles or workflow features against assignment.
 - [x] Dockerfile, .dockerignore and production server configuration.
-- [ ] Verify /healthz and /readyz, environment configuration and PostgreSQL integration.
+- [x] Verify /healthz and /readyz, environment configuration and PostgreSQL integration.
 - [ ] VibeHub build, security scan, deployment and live smoke tests.
 - [ ] Complete README and presentation preparation.
 
@@ -108,4 +108,6 @@ Read this file and the latest repository code before making changes. Treat the c
 
 | Dockerfile, .dockerignore and production server configuration | Verified non-root Gunicorn startup and PORT binding with the configured command; image build awaits approval | PostgreSQL and probe verification |
 
-Current next action: PostgreSQL and probe verification.
+| Verify /healthz and /readyz, environment configuration and PostgreSQL integration | Gunicorn with PORT override and PostgreSQL 17 persisted a project. Healthy probes returned 200; PostgreSQL outage returned readiness 503 and liveness 200. SIGTERM shut down Gunicorn cleanly | README and demo preparation; coordinate VibeHub approval |
+
+Current next action: README and demo preparation; coordinate VibeHub approval.
