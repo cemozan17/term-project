@@ -46,7 +46,7 @@ def test_project_workflow(application):
         ("/test-cases", {"requirement_id": 1, "title": "Valid login",
                          "steps": "Open sign-in page\n\nSubmit credentials",
                          "expected_result": "Dashboard opens"}, b"Portal / Sign in"),
-        ("/test-executions", {"test_case_id": 1, "status": "Passed",
+        ("/test-executions", {"test_case_id": 1, "step_1": "Passed", "step_2": "Passed",
                               "actual_result": "Dashboard opened",
                               "execution_date": "2026-12-10T10:30"}, b"Sign in / Valid login"),
     )
@@ -96,6 +96,20 @@ def test_project_workflow(application):
     for _ in range(2):
         assert client.post(membership, data={"requirement_id": 1, "action": "add"}).status_code == 302
     board = client.get(sprint_url).data
+    assert client.get(sprint_url + "/verification").json == {"1": "Verified"}
+    assert b"Verified" in board
+    run_data = {
+        "test_case_id": 1, "step_1": "Passed", "step_2": "Failed",
+        "execution_date": "2026-12-10T11:30",
+    }
+    assert client.post("/test-executions", data=run_data | {"step_2": ""}).status_code == 400
+    assert client.post("/test-executions", data=run_data).status_code == 302
+    assert client.get(sprint_url + "/verification").json == {"1": "Failed"}
+    assert b"Failed" in client.get("/requirements").data
+    history = client.get("/test-executions").get_data(as_text=True)
+    assert "Submit credentials — Failed" in history and "Submit credentials — Passed" in history
+    assert client.post("/test-executions", data=run_data | {"step_2": "Pending"}).status_code == 302
+    assert client.get(sprint_url + "/verification").json == {"1": "Waiting for Tests"}
     assert board.count(b"Sign in updated") == 2  # Link and accessible remove label.
     assert b"Outside scope" not in board
     assert client.post(sprint_url, data={"status": "Completed"}).status_code == 302

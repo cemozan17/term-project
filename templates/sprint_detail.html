@@ -38,12 +38,13 @@
     <h2>Sprint Requirements</h2>
     <div class="table-scroll" role="region" aria-label="Sprint requirements" tabindex="0">
         <table>
-            <thead><tr><th>Requirement</th><th>Priority</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Requirement</th><th>Priority</th><th>Verification</th><th>Actions</th></tr></thead>
             <tbody>
                 {% for requirement in sprint.requirements %}
                 <tr>
                     <td><a href="{{ url_for('requirements', requirement_id=requirement.id) }}">{{ requirement.title }}</a></td>
                     <td>{{ requirement.priority }}</td>
+                    <td data-requirement-id="{{ requirement.id }}" aria-live="polite">{{ requirement.verification_status }}</td>
                     <td>
                         <form method="post" action="{{ url_for('change_sprint_requirements', sprint_id=sprint.id) }}">
                             <input type="hidden" name="requirement_id" value="{{ requirement.id }}">
@@ -52,10 +53,12 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="3">No requirements in this sprint.</td></tr>
+                <tr><td colspan="4">No requirements in this sprint.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </section>
+<script src="{{ url_for('static', filename='verification.js') }}"
+        data-endpoint="{{ url_for('sprint_verification', sprint_id=sprint.id) }}"></script>
 {% endblock %}

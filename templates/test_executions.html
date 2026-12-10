@@ -7,35 +7,45 @@
 </header>
 <section class="panel">
     <h2>Add Test Execution</h2>
-    <form method="post">
+    <form method="get">
         <label for="test_case_id">Test Case</label>
         <select name="test_case_id" id="test_case_id" required>
             <option value="">Select a test case</option>
             {% for parent_id, label, context in parents %}
-            <option value="{{ parent_id }}">{{ context }} / {{ label }}</option>
+            <option value="{{ parent_id }}"{% if selected and selected.id == parent_id %} selected{% endif %}>{{ context }} / {{ label }}</option>
             {% endfor %}
         </select>
-        <label for="actual_result">Actual Result</label>
-        <textarea name="actual_result" id="actual_result" rows="4"></textarea>
-        <label for="status">Status</label>
-        <select name="status" id="status">
+        <button type="submit">Load Test Steps</button>
+    </form>
+    {% if selected and selected.ordered_steps %}
+    <form method="post" action="{{ url_for('test_executions') }}">
+        <input type="hidden" name="test_case_id" value="{{ selected.id }}">
+        {% for step in selected.ordered_steps %}
+        <label for="step_{{ step.id }}">{{ step.position }}. {{ step.instruction }}</label>
+        <select id="step_{{ step.id }}" name="step_{{ step.id }}">
             {% for status in statuses %}
             <option>{{ status }}</option>
             {% endfor %}
         </select>
+        {% endfor %}
+        <label for="actual_result">Actual Result</label>
+        <textarea name="actual_result" id="actual_result" rows="4"></textarea>
         <label for="execution_date">Execution Date</label>
         <input type="datetime-local" name="execution_date" id="execution_date" required>
         <label for="notes">Notes</label>
         <textarea name="notes" id="notes" rows="3"></textarea>
         <button type="submit">Add Test Execution</button>
     </form>
+    {% elif selected %}
+    <p>This test case has no steps.</p>
+    {% endif %}
 </section>
 <section class="panel">
-    <h2>Test Executions List</h2>
+    <h2>Execution History</h2>
     <div class="table-scroll" role="region" aria-label="Test executions list" tabindex="0">
         <table>
             <thead>
-                <tr><th>Test Case</th><th>Actual Result</th><th>Status</th><th>Execution Date</th><th>Notes</th></tr>
+                <tr><th>Test Case</th><th>Actual Result</th><th>Status</th><th>Step Results</th><th>Execution Date</th><th>Notes</th></tr>
             </thead>
             <tbody>
                 {% for record, label, context in records %}
@@ -43,11 +53,22 @@
                     <td>{{ context }} / {{ label }}</td>
                     <td>{{ record.actual_result or '—' }}</td>
                     <td>{{ record.status or '—' }}</td>
+                    <td>
+                        {% if record.step_results %}
+                        <ol class="test-steps">
+                            {% for result in record.step_results %}
+                            <li>{{ result.instruction }} — {{ result.status }}</li>
+                            {% endfor %}
+                        </ol>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
                     <td>{{ record.execution_date or '—' }}</td>
                     <td>{{ record.notes or '—' }}</td>
                 </tr>
                 {% else %}
-                <tr><td colspan="5">No test executions found.</td></tr>
+                <tr><td colspan="6">No test executions found.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

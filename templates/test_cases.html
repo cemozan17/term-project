@@ -52,6 +52,9 @@
                     </td>
                     <td>{{ record.expected_result or '—' }}</td>
                     <td>
+                        {% if record.ordered_steps %}
+                        <a href="{{ url_for('test_executions', test_case_id=record.id) }}">Run Test</a>
+                        {% endif %}
                         <form method="post" action="{{ url_for('copy_test_case', case_id=record.id) }}">
                             <button type="submit">Copy</button>
                         </form>

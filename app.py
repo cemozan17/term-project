@@ -2,7 +2,11 @@ import os
 from datetime import date, datetime
 from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
 from sqlalchemy import inspect, text
-from models import db, Project, Epic, Requirement, Sprint, TestCase, TestExecution, TestStep
+from sqlalchemy.orm import selectinload
+from models import (
+    db, Project, Epic, Requirement, Sprint, TestCase, TestExecution, TestStep, TestStepResult,
+    derive_test_status,
+)
 app = Flask(__name__)
 
 
@@ -203,6 +207,8 @@ def requirements(requirement_id=None):
     status_filter = request.args.get("status", "")
     query = db.session.query(
         Requirement, Project.name, Epic.title
+    ).options(
+        selectinload(Requirement.test_cases).selectinload(TestCase.executions)
     ).join(
         Project, Requirement.project_id == Project.id
     ).outerjoin(
@@ -268,7 +274,12 @@ def sprints():
 
 @app.route("/sprints/<int:sprint_id>", methods=["GET", "POST"])
 def manage_sprint(sprint_id):
-    sprint = db.get_or_404(Sprint, sprint_id)
+    sprint = db.get_or_404(
+        Sprint, sprint_id,
+        options=[selectinload(Sprint.requirements).selectinload(
+            Requirement.test_cases
+        ).selectinload(TestCase.executions)]
+    )
     if request.method == "POST":
         status = request.form.get("status")
         if status not in SPRINT_STATUSES:
@@ -285,6 +296,27 @@ def manage_sprint(sprint_id):
         "sprint_detail.html", sprint=sprint, statuses=SPRINT_STATUSES,
         available=[requirement for requirement in available if requirement.id not in assigned_ids]
     )
+
+
+@app.get("/sprints/<int:sprint_id>/verification")
+def sprint_verification(sprint_id):
+    sprint = db.get_or_404(
+        Sprint, sprint_id,
+        options=[selectinload(Sprint.requirements).selectinload(
+            Requirement.test_cases
+        ).selectinload(TestCase.executions)]
+    )
+    return jsonify({requirement.id: requirement.verification_status for requirement in sprint.requirements})
+
+
+@app.get("/requirements/verification")
+def requirements_verification():
+    requirements = db.session.scalars(
+        db.select(Requirement).options(
+            selectinload(Requirement.test_cases).selectinload(TestCase.executions)
+        )
+    )
+    return jsonify({requirement.id: requirement.verification_status for requirement in requirements})
 
 
 @app.post("/sprints/<int:sprint_id>/requirements")
@@ -351,7 +383,7 @@ def test_cases():
     return render_template("test_cases.html", parents=parents, records=records, requirement=requirement)
 
 
-TEST_EXECUTION_STATUSES = ("Pending", "Passed", "Failed")
+STEP_STATUSES = ("Pending", "Passed", "Failed")
 
 
 @app.post("/test-cases/<int:case_id>/copy")
@@ -376,16 +408,21 @@ def copy_test_case(case_id):
 def test_executions():
     if request.method == "POST":
         test_case_id = request.form.get("test_case_id", type=int)
-        status = request.form.get("status", "Pending")
         actual_result = request.form.get("actual_result", "").strip()
         notes = request.form.get("notes", "").strip()
 
-        if not test_case_id or not db.session.get(TestCase, test_case_id):
-            abort(400, "Select a valid test case")
-        if status not in TEST_EXECUTION_STATUSES:
-            abort(400, "Invalid execution status")
-        if status != "Pending" and not actual_result:
-            abort(400, "Enter the actual result")
+        test_case = db.session.get(TestCase, test_case_id) if test_case_id else None
+        if test_case is None or not test_case.ordered_steps:
+            abort(400, "Select a valid test case with steps")
+        results = []
+        for step in test_case.ordered_steps:
+            status = request.form.get(f"step_{step.id}")
+            if status not in STEP_STATUSES:
+                abort(400, "Select a valid result for each step")
+            results.append(TestStepResult(
+                test_step_id=step.id, position=step.position,
+                instruction=step.instruction, status=status
+            ))
         try:
             execution_date = datetime.strptime(
                 request.form.get("execution_date", ""), "%Y-%m-%dT%H:%M"
@@ -394,8 +431,9 @@ def test_executions():
             abort(400, "Enter a valid execution date and time")
 
         db.session.add(TestExecution(
-            test_case_id=test_case_id, status=status, actual_result=actual_result,
-            execution_date=execution_date, notes=notes
+            test_case_id=test_case_id, status=derive_test_status([row.status for row in results]),
+            actual_result=actual_result, execution_date=execution_date, notes=notes,
+            step_results=results
         ))
         db.session.commit()
         return redirect(url_for("test_executions"))
@@ -403,14 +441,18 @@ def test_executions():
     parents = db.session.query(TestCase.id, TestCase.title, Requirement.title).join(
         Requirement, TestCase.requirement_id == Requirement.id
     ).order_by(Requirement.title, TestCase.title, TestCase.id).all()
-    records = db.session.query(TestExecution, TestCase.title, Requirement.title).join(
+    selected_id = request.args.get("test_case_id", type=int)
+    selected = db.get_or_404(TestCase, selected_id) if selected_id is not None else None
+    records = db.session.query(TestExecution, TestCase.title, Requirement.title).options(
+        selectinload(TestExecution.step_results)
+    ).join(
         TestCase, TestExecution.test_case_id == TestCase.id
     ).join(Requirement, TestCase.requirement_id == Requirement.id).order_by(
         TestExecution.id.desc()
     ).all()
     return render_template(
         "test_executions.html", parents=parents, records=records,
-        statuses=TEST_EXECUTION_STATUSES
+        statuses=STEP_STATUSES, selected=selected
     )
 
 

@@ -117,6 +117,7 @@
                                 <th>Acceptance Criteria</th>
                                 <th>Priority</th>
                                 <th>Status</th>
+                                <th>Verification</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -132,6 +133,7 @@
                                 <td>{{ requirement.acceptance_criteria or "-" }}</td>
                                 <td>{{ requirement.priority }}</td>
                                 <td>{{ requirement.status }}</td>
+                                <td data-requirement-id="{{ requirement.id }}" aria-live="polite">{{ requirement.verification_status }}</td>
                                 <td>
                                     <a href="{{ url_for('requirements', requirement_id=requirement.id) }}">Edit</a>
                                     <a href="{{ url_for('test_cases', requirement_id=requirement.id) }}">Linked tests</a>
@@ -139,7 +141,7 @@
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="9">No requirements found.</td>
+                                <td colspan="10">No requirements found.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -170,5 +172,7 @@
         filterEpics();
     </script>
 
+    <script src="{{ url_for('static', filename='verification.js') }}"
+            data-endpoint="{{ url_for('requirements_verification') }}"></script>
 </body>
 </html>
