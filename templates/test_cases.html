@@ -26,22 +26,24 @@
 </section>
 <section class="panel">
     <h2>Test Cases List</h2>
-    <table>
-        <thead>
-            <tr><th>Requirement</th><th>Title</th><th>Steps</th><th>Expected Result</th></tr>
-        </thead>
-        <tbody>
-            {% for record, label, context in records %}
-            <tr>
-                <td>{{ context }} / {{ label }}</td>
-                <td>{{ record.title or '—' }}</td>
-                <td>{{ record.steps or '—' }}</td>
-                <td>{{ record.expected_result or '—' }}</td>
-            </tr>
-            {% else %}
-            <tr><td colspan="4">No test cases found.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-scroll" role="region" aria-label="Test cases list" tabindex="0">
+        <table>
+            <thead>
+                <tr><th>Requirement</th><th>Title</th><th>Steps</th><th>Expected Result</th></tr>
+            </thead>
+            <tbody>
+                {% for record, label, context in records %}
+                <tr>
+                    <td>{{ context }} / {{ label }}</td>
+                    <td>{{ record.title or '—' }}</td>
+                    <td>{{ record.steps or '—' }}</td>
+                    <td>{{ record.expected_result or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No test cases found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </section>
 {% endblock %}

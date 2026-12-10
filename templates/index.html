@@ -64,22 +64,24 @@
         <section class="panel">
             <h2>Recent Projects</h2>
             {% if recent_projects %}
-    <table>
-        <thead>
-            <tr>
-                <th>Project Name</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for project in recent_projects %}
-            <tr>
-                <td>{{ project.name }}</td>
-                <td>{{ project.status }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-scroll" role="region" aria-label="Recent projects" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th>Project Name</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in recent_projects %}
+                <tr>
+                    <td>{{ project.name }}</td>
+                    <td>{{ project.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% else %}
     <p>No projects to display yet.</p>
 {% endif %}

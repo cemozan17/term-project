@@ -32,23 +32,25 @@
 </section>
 <section class="panel">
     <h2>Sprint List</h2>
-    <table>
-        <thead>
-            <tr><th>Project</th><th>Name</th><th>Start Date</th><th>End Date</th><th>Status</th></tr>
-        </thead>
-        <tbody>
-            {% for sprint, project_name in sprints %}
-            <tr>
-                <td>{{ project_name }}</td>
-                <td>{{ sprint.name }}</td>
-                <td>{{ sprint.start_date or '—' }}</td>
-                <td>{{ sprint.end_date or '—' }}</td>
-                <td>{{ sprint.status }}</td>
-            </tr>
-            {% else %}
-            <tr><td colspan="5">No sprints found.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-scroll" role="region" aria-label="Sprints list" tabindex="0">
+        <table>
+            <thead>
+                <tr><th>Project</th><th>Name</th><th>Start Date</th><th>End Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for sprint, project_name in sprints %}
+                <tr>
+                    <td>{{ project_name }}</td>
+                    <td>{{ sprint.name }}</td>
+                    <td>{{ sprint.start_date or '—' }}</td>
+                    <td>{{ sprint.end_date or '—' }}</td>
+                    <td>{{ sprint.status }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No sprints found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </section>
 {% endblock %}

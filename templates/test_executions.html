@@ -32,23 +32,25 @@
 </section>
 <section class="panel">
     <h2>Test Executions List</h2>
-    <table>
-        <thead>
-            <tr><th>Test Case</th><th>Actual Result</th><th>Status</th><th>Execution Date</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-            {% for record, label, context in records %}
-            <tr>
-                <td>{{ context }} / {{ label }}</td>
-                <td>{{ record.actual_result or '—' }}</td>
-                <td>{{ record.status or '—' }}</td>
-                <td>{{ record.execution_date or '—' }}</td>
-                <td>{{ record.notes or '—' }}</td>
-            </tr>
-            {% else %}
-            <tr><td colspan="5">No test executions found.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-scroll" role="region" aria-label="Test executions list" tabindex="0">
+        <table>
+            <thead>
+                <tr><th>Test Case</th><th>Actual Result</th><th>Status</th><th>Execution Date</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+                {% for record, label, context in records %}
+                <tr>
+                    <td>{{ context }} / {{ label }}</td>
+                    <td>{{ record.actual_result or '—' }}</td>
+                    <td>{{ record.status or '—' }}</td>
+                    <td>{{ record.execution_date or '—' }}</td>
+                    <td>{{ record.notes or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No test executions found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </section>
 {% endblock %}

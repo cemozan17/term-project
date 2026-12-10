@@ -57,33 +57,35 @@
         <section class="panel">
             <h2>Epic List</h2>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Project</th>
-                        <th>Epic Title</th>
-                        <th>Description</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+            <div class="table-scroll" role="region" aria-label="Epics list" tabindex="0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Project</th>
+                            <th>Epic Title</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
 
-                <tbody>
-                    {% for epic, project_name in epics %}
-                    <tr>
-                        <td>{{ epic.id }}</td>
-                        <td>{{ project_name }}</td>
-                        <td>{{ epic.title }}</td>
-                        <td>{{ epic.description }}</td>
-                        <td>{{ epic.status }}</td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="5">No epics found.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    <tbody>
+                        {% for epic, project_name in epics %}
+                        <tr>
+                            <td>{{ epic.id }}</td>
+                            <td>{{ project_name }}</td>
+                            <td>{{ epic.title }}</td>
+                            <td>{{ epic.description }}</td>
+                            <td>{{ epic.status }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5">No epics found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </section>
 
     </main>

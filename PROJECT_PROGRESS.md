@@ -45,7 +45,7 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Test Executions module.
 - [x] Connect remaining dashboard counters to database queries.
 - [x] Verify full navigation, input validation, persistence and module relationships.
-- [ ] Improve table readability on narrow screens.
+- [x] Improve table readability on narrow screens.
 - [ ] Confirm any additional required CRUD, roles or workflow features against assignment.
 - [ ] Dockerfile, .dockerignore and production server configuration.
 - [ ] Verify /healthz and /readyz, environment configuration and PostgreSQL integration.
@@ -104,4 +104,6 @@ Read this file and the latest repository code before making changes. Treat the c
 
 | Verify full navigation, input validation, persistence and module relationships | Added a passing pytest workflow covering navigation, validation, relationships and file-backed SQLite persistence | Narrow-screen tables |
 
-Current next action: Narrow-screen tables.
+| Improve table readability on narrow screens | Verified focusable scroll regions across all pages and passing workflow test; visual viewport verification remains open | Assignment review and container setup |
+
+Current next action: Assignment review and container setup.
