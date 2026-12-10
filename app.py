@@ -2,7 +2,7 @@ import os
 from datetime import date
 from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
 from sqlalchemy import text
-from models import db, Project, Epic, Requirement, Sprint
+from models import db, Project, Epic, Requirement, Sprint, TestCase
 app = Flask(__name__)
 
 database_url = os.environ.get(
@@ -200,6 +200,35 @@ def sprints():
         "sprints.html", projects=Project.query.order_by(Project.name).all(),
         sprints=sprint_list, statuses=SPRINT_STATUSES
     )
+
+
+@app.route("/test-cases", methods=["GET", "POST"])
+def test_cases():
+    if request.method == "POST":
+        requirement_id = request.form.get("requirement_id", type=int)
+        title = request.form.get("title", "").strip()
+        steps = request.form.get("steps", "").strip()
+        expected_result = request.form.get("expected_result", "").strip()
+
+        if not requirement_id or not db.session.get(Requirement, requirement_id):
+            abort(400, "Select a valid requirement")
+        if not title or len(title) > 150 or not steps or not expected_result:
+            abort(400, "Enter a title, steps and expected result")
+
+        db.session.add(TestCase(
+            requirement_id=requirement_id, title=title, steps=steps,
+            expected_result=expected_result
+        ))
+        db.session.commit()
+        return redirect(url_for("test_cases"))
+
+    parents = db.session.query(Requirement.id, Requirement.title, Project.name).join(
+        Project, Requirement.project_id == Project.id
+    ).order_by(Project.name, Requirement.title, Requirement.id).all()
+    records = db.session.query(TestCase, Requirement.title, Project.name).join(
+        Requirement, TestCase.requirement_id == Requirement.id
+    ).join(Project, Requirement.project_id == Project.id).order_by(TestCase.id.desc()).all()
+    return render_template("test_cases.html", parents=parents, records=records)
 
 
 @app.route("/healthz")

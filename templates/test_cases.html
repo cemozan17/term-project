@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Test Cases{% endblock %}
+{% block content %}
+<header>
+    <h1>Test Cases</h1>
+    <p>Define test steps and expected results for each requirement.</p>
+</header>
+<section class="panel">
+    <h2>Add Test Case</h2>
+    <form method="post">
+        <label for="requirement_id">Requirement</label>
+        <select name="requirement_id" id="requirement_id" required>
+            <option value="">Select a requirement</option>
+            {% for parent_id, label, context in parents %}
+            <option value="{{ parent_id }}">{{ context }} / {{ label }}</option>
+            {% endfor %}
+        </select>
+        <label for="title">Title</label>
+        <input name="title" id="title" maxlength="150" required>
+        <label for="steps">Steps</label>
+        <textarea name="steps" id="steps" rows="4" required></textarea>
+        <label for="expected_result">Expected Result</label>
+        <textarea name="expected_result" id="expected_result" rows="3" required></textarea>
+        <button type="submit">Add Test Case</button>
+    </form>
+</section>
+<section class="panel">
+    <h2>Test Cases List</h2>
+    <table>
+        <thead>
+            <tr><th>Requirement</th><th>Title</th><th>Steps</th><th>Expected Result</th></tr>
+        </thead>
+        <tbody>
+            {% for record, label, context in records %}
+            <tr>
+                <td>{{ context }} / {{ label }}</td>
+                <td>{{ record.title or '—' }}</td>
+                <td>{{ record.steps or '—' }}</td>
+                <td>{{ record.expected_result or '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No test cases found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

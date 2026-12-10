@@ -7,7 +7,7 @@
         <a href="{{ url_for('epics') }}"{% if request.endpoint == 'epics' %} class="active" aria-current="page"{% endif %}>Epics</a>
         <a href="{{ url_for('requirements') }}"{% if request.endpoint == 'requirements' %} class="active" aria-current="page"{% endif %}>Requirements</a>
         <a href="{{ url_for('sprints') }}"{% if request.endpoint == 'sprints' %} class="active" aria-current="page"{% endif %}>Sprints</a>
-        <span>Test Cases</span>
+        <a href="{{ url_for('test_cases') }}"{% if request.endpoint == 'test_cases' %} class="active" aria-current="page"{% endif %}>Test Cases</a>
         <span>Test Executions</span>
     </nav>
     <div class="sidebar-footer">CENG413 Term Project</div>

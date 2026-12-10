@@ -41,7 +41,7 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Requirement association with Project and Epic tested.
 - [x] Requirement priority and status selection tested.
 - [x] Sprints module.
-- [ ] Test Cases module.
+- [x] Test Cases module.
 - [ ] Test Executions module.
 - [ ] Connect remaining dashboard counters to database queries.
 - [ ] Verify full navigation, input validation, persistence and module relationships.
@@ -96,4 +96,6 @@ Read this file and the latest repository code before making changes. Treat the c
 
 | Sprints module | Verified creation, project association, validation and navigation with Flask test client | Test Cases |
 
-Current next action: Test Cases.
+| Test Cases module | Verified creation, requirement association, required fields and list rendering | Test Executions |
+
+Current next action: Test Executions.
