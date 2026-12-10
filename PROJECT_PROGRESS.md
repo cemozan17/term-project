@@ -42,7 +42,7 @@ ProjectTrack is a team project management web application for tracking projects,
 - [x] Requirement priority and status selection tested.
 - [x] Sprints module.
 - [x] Test Cases module.
-- [ ] Test Executions module.
+- [x] Test Executions module.
 - [ ] Connect remaining dashboard counters to database queries.
 - [ ] Verify full navigation, input validation, persistence and module relationships.
 - [ ] Improve table readability on narrow screens.
@@ -98,4 +98,6 @@ Read this file and the latest repository code before making changes. Treat the c
 
 | Test Cases module | Verified creation, requirement association, required fields and list rendering | Test Executions |
 
-Current next action: Test Executions.
+| Test Executions module | Verified test case association, execution date and status validation, and pending and completed results | Dashboard counters |
+
+Current next action: Dashboard counters.

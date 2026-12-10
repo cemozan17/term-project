@@ -1,8 +1,8 @@
 import os
-from datetime import date
+from datetime import date, datetime
 from flask import Flask, jsonify, render_template, request, redirect, url_for, abort
 from sqlalchemy import text
-from models import db, Project, Epic, Requirement, Sprint, TestCase
+from models import db, Project, Epic, Requirement, Sprint, TestCase, TestExecution
 app = Flask(__name__)
 
 database_url = os.environ.get(
@@ -229,6 +229,51 @@ def test_cases():
         Requirement, TestCase.requirement_id == Requirement.id
     ).join(Project, Requirement.project_id == Project.id).order_by(TestCase.id.desc()).all()
     return render_template("test_cases.html", parents=parents, records=records)
+
+
+TEST_EXECUTION_STATUSES = ("Pending", "Passed", "Failed")
+
+
+@app.route("/test-executions", methods=["GET", "POST"])
+def test_executions():
+    if request.method == "POST":
+        test_case_id = request.form.get("test_case_id", type=int)
+        status = request.form.get("status", "Pending")
+        actual_result = request.form.get("actual_result", "").strip()
+        notes = request.form.get("notes", "").strip()
+
+        if not test_case_id or not db.session.get(TestCase, test_case_id):
+            abort(400, "Select a valid test case")
+        if status not in TEST_EXECUTION_STATUSES:
+            abort(400, "Invalid execution status")
+        if status != "Pending" and not actual_result:
+            abort(400, "Enter the actual result")
+        try:
+            execution_date = datetime.strptime(
+                request.form.get("execution_date", ""), "%Y-%m-%dT%H:%M"
+            )
+        except ValueError:
+            abort(400, "Enter a valid execution date and time")
+
+        db.session.add(TestExecution(
+            test_case_id=test_case_id, status=status, actual_result=actual_result,
+            execution_date=execution_date, notes=notes
+        ))
+        db.session.commit()
+        return redirect(url_for("test_executions"))
+
+    parents = db.session.query(TestCase.id, TestCase.title, Requirement.title).join(
+        Requirement, TestCase.requirement_id == Requirement.id
+    ).order_by(Requirement.title, TestCase.title, TestCase.id).all()
+    records = db.session.query(TestExecution, TestCase.title, Requirement.title).join(
+        TestCase, TestExecution.test_case_id == TestCase.id
+    ).join(Requirement, TestCase.requirement_id == Requirement.id).order_by(
+        TestExecution.id.desc()
+    ).all()
+    return render_template(
+        "test_executions.html", parents=parents, records=records,
+        statuses=TEST_EXECUTION_STATUSES
+    )
 
 
 @app.route("/healthz")

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Test Executions{% endblock %}
+{% block content %}
+<header>
+    <h1>Test Executions</h1>
+    <p>Record the outcome of a test run.</p>
+</header>
+<section class="panel">
+    <h2>Add Test Execution</h2>
+    <form method="post">
+        <label for="test_case_id">Test Case</label>
+        <select name="test_case_id" id="test_case_id" required>
+            <option value="">Select a test case</option>
+            {% for parent_id, label, context in parents %}
+            <option value="{{ parent_id }}">{{ context }} / {{ label }}</option>
+            {% endfor %}
+        </select>
+        <label for="actual_result">Actual Result</label>
+        <textarea name="actual_result" id="actual_result" rows="4"></textarea>
+        <label for="status">Status</label>
+        <select name="status" id="status">
+            {% for status in statuses %}
+            <option>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <label for="execution_date">Execution Date</label>
+        <input type="datetime-local" name="execution_date" id="execution_date" required>
+        <label for="notes">Notes</label>
+        <textarea name="notes" id="notes" rows="3"></textarea>
+        <button type="submit">Add Test Execution</button>
+    </form>
+</section>
+<section class="panel">
+    <h2>Test Executions List</h2>
+    <table>
+        <thead>
+            <tr><th>Test Case</th><th>Actual Result</th><th>Status</th><th>Execution Date</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+            {% for record, label, context in records %}
+            <tr>
+                <td>{{ context }} / {{ label }}</td>
+                <td>{{ record.actual_result or '—' }}</td>
+                <td>{{ record.status or '—' }}</td>
+                <td>{{ record.execution_date or '—' }}</td>
+                <td>{{ record.notes or '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No test executions found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
