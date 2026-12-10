@@ -84,7 +84,7 @@ For each module, inspect existing models and routes first, implement backend and
 - Keep runtime stateless; use external database for persistent production data.
 - Build, review security findings, resolve blockers, then deploy with approval. Verify live application and endpoints.
 - Submit GitHub link and prepare to demonstrate the project in VibeHub and explain the code. Confirm exact submission requirements with instructor.
-- Deployment has not yet been completed or verified.
+- VibeHub release 20261210.3 is deployed and ready. The public route is disabled, so browser smoke tests are pending.
 
 ## 10. Instructions for AI assistants and teammates
 Read this file and the latest repository code before making changes. Treat the checklist as a handover record, not proof of current code. Do not rebuild the project from scratch or change the technology/design without agreement. Continue from the first relevant incomplete task, one step at a time. Explain exactly which file and code section to edit. Preserve existing working features. Wait for test results before marking tasks complete. Do not invent test results or claim deployment success without evidence. Ask before commit, push, build or deploy. Keep this file updated with changed files, test outcomes, commit IDs, blockers and the next action. Never request or expose credentials in chat.
@@ -136,6 +136,6 @@ Login and role permissions, evidence uploads, and AI-assisted product features a
 - VibeHub build 20261210.1 stopped at the image security gate. Updated the Debian glibc, OpenSSL and zstd packages and pip targeted by the scan.
 - VibeHub build 20261210.2 cleared the original findings but found an older setuptools copy vendored by pip. The runtime image now removes pip and the bundled installer after dependency installation.
 - VibeHub build 20261210.3 (b665d98) succeeded. The security gate passed, the SBOM was stored, and no findings with a published fix were reported. The scanner recorded 102 non-gating entries without a published fix. GitHub Actions also passed for b665d98.
-- The managed PostgreSQL component must be installed and linked to the web service by a project maintainer in VibeHub.
+- Managed PostgreSQL 16.6 is running and linked to the web service through DATABASE_URL. Release 20261210.3 is running with 1/1 ready replicas and zero restarts at verification time. Pod logs confirm HTTP 200 for both /healthz and /readyz. The running pod has CPU and memory limits of 300m and 350 MiB.
 
-Current next action: verify the managed PostgreSQL link and deploy release 20261210.3. Configure a public web hostname for browser smoke tests if the service remains private.
+Current next action: enable Public Web and assign a hostname in VibeHub, then check the dashboard and public health endpoints in the browser.
