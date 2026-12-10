@@ -39,24 +39,41 @@ deployment platform's secret configuration.
 
 ```sh
 docker build -t projecttrack .
-docker run --rm -p 8080:8080 -e DATABASE_URL projecttrack
+docker run --rm --cpus 1 --memory 512m -p 8080:8080 -e DATABASE_URL projecttrack
 ```
 
 Export `DATABASE_URL` in the shell before running the container. Use
 `GET /healthz` for process liveness and `GET /readyz` for database readiness.
 Readiness returns HTTP 503 when the running application cannot query the database.
+The example limits are for a local smoke test. Set CPU and memory limits for the
+service in VibeHub as part of deployment.
+
+## CI checks
+
+GitHub Actions runs `python -m pytest -q` and audits the pinned Python
+dependencies with `pip-audit` on pushes and pull requests. The VibeHub image
+scan and live endpoint checks are part of deployment.
 
 ## Demo walkthrough
 
-1. Create a project and an epic.
-2. Add a requirement to that project and select its epic. Show how selecting a
-   different project filters the epic list.
-3. Create an active sprint using a valid date range.
-4. Create a test case for the requirement, then record a Passed result and a
-   Failed result from separate runs.
-5. Return to the dashboard and match its counts to the records just created.
-6. Explain how Flask validates submitted values, how the SQLAlchemy foreign
-   keys connect the records, and how the two health endpoints differ.
+1. As PM, create a project, give its epic a priority, and open an active sprint.
+2. As business analyst, add a functional requirement under the epic and enter
+   its acceptance criteria. Add the requirement to the sprint.
+3. As QA, create a test case with at least two ordered steps under the
+   requirement. Open the sprint board in a second tab.
+4. Run the test and mark one step Failed. The sprint board and requirement
+   show Failed after the next refresh. Open Execution History to show the
+   individual step results.
+5. Run the same test again with every step Passed. The requirement becomes
+   Verified once all its linked tests have passed. Show both runs in history.
+6. Explain which foreign keys carry traceability, where the status rules are
+   tested, and how the two health endpoints differ.
+
+## AI use log
+
+| Tool | Task | Changes made during review | Mistake corrected |
+| --- | --- | --- | --- |
+| ChatGPT Codex | Read the course brief and extend the Flask app across FR-01–24. | Preserved existing records, added ordered steps and run history, and verified the status rules on SQLite and PostgreSQL. | The sprint membership test initially reused a Flask application context across requests, which left a transaction open. The fixture now uses normal request lifetimes. |
 
 See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for verification results and
 remaining delivery steps.

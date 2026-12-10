@@ -123,10 +123,10 @@ Read this file and the latest repository code before making changes. Treat the c
 | FR-14–17 | Implemented sprint membership and state changes. Tested cross-project rejection, duplicate submissions, removal and state persistence. |
 | FR-18–24 | Implemented step results, run history, derived verification and automatic updates on the sprint board and requirement list. Six status rule cases and the workflow test passed. |
 | Engineering | Added status unit tests, GitHub Actions with pip-audit, and a digest-pinned base image. Local audit found no known vulnerabilities, and the extended workflow passed on PostgreSQL 17. Hosted CI, hosted resource limits and a VibeHub database still require platform verification. |
-| Documentation and demo | Maintain an AI use log and demonstrate how a failed step changes requirement and sprint status. |
+| Documentation and demo | Documented the AI use log and a failed-step/retest demo. Live demonstration remains pending deployment. |
 
 Status rules from slide 6: a failed step makes the test fail. All steps must pass for a test to pass. A failed test makes its requirement fail. All linked tests must pass for the requirement to be verified. Requirements with tests still to run wait for tests.
 
 Login and role permissions, evidence uploads, and AI-assisted product features are optional. Manager, Business Analyst and QA are workflow participants in the required scenarios.
 
-Current next action: finish the AI use log and the course demo walkthrough. VibeHub access is pending Agent Access Request approval. Build, push and deploy also need approval under the repository workflow.
+Current next action: obtain approvals, build the image, verify hosted CI and apply VibeHub deployment settings. VibeHub access is pending Agent Access Request approval. Build, push and deploy also need approval under the repository workflow.
