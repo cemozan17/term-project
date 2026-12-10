@@ -79,7 +79,7 @@ For each module, inspect existing models and routes first, implement backend and
 - Commit with a descriptive message; push only after testing and team/user approval. Update this progress file in the same commit where practical.
 
 ## 9. VibeHub and delivery
-- VibeHub MCP returned AAT_APPROVAL_WAITING. An existing Agent Access Request is pending in the VibeHub project.
+- VibeHub MCP access was approved. The web service is linked to the GitHub main branch.
 - Use environment variables for configuration, no secrets in GitHub, non-root Docker container, port 8080 (respect PORT), health/readiness endpoints, production WSGI server and graceful shutdown.
 - Keep runtime stateless; use external database for persistent production data.
 - Build, review security findings, resolve blockers, then deploy with approval. Verify live application and endpoints.
@@ -129,4 +129,11 @@ Status rules from slide 6: a failed step makes the test fail. All steps must pas
 
 Login and role permissions, evidence uploads, and AI-assisted product features are optional. Manager, Business Analyst and QA are workflow participants in the required scenarios.
 
-Current next action: obtain approvals, build the image, verify hosted CI and apply VibeHub deployment settings. VibeHub access is pending Agent Access Request approval. Build, push and deploy also need approval under the repository workflow.
+### Release verification
+
+- GitHub Actions verification succeeded for 70df8d6.
+- A locally built image ran as non-root against PostgreSQL and returned HTTP 200 for the dashboard and both health probes.
+- VibeHub build 20261210.1 stopped at the image security gate. Updated the Debian glibc, OpenSSL and zstd packages and pip targeted by the scan.
+- The managed PostgreSQL component must be installed and linked to the web service by a project maintainer in VibeHub.
+
+Current next action: rescan the corrected image, verify the managed PostgreSQL link and deploy after the build gate succeeds.

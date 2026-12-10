@@ -6,7 +6,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libc-bin libc6 libssl3t64 libzstd1 openssl openssl-provider-legacy \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --no-cache-dir --upgrade pip==26.3.1 \
+    && python -m pip install --no-cache-dir -r requirements.txt \
     && groupadd --system projecttrack \
     && useradd --system --gid projecttrack projecttrack
 
