@@ -53,21 +53,28 @@ The instructor's [term project briefing](https://github.com/mehmet-kahraman/okan
 - [x] VibeHub build, security scan, deployment and live smoke tests.
 - [x] Complete README and presentation preparation.
 
-## 6. Suggested implementation order
-1. Requirements: select project, optionally select an epic belonging to that project, enter title, description, priority and status; save and list records. Validate foreign keys and project/epic consistency on the server.
-2. Sprints: select project, enter name, dates and status; validate dates; save and list.
-3. Test Cases: select requirement, enter title, steps and expected result; save and list.
-4. Test Executions: select test case, record actual result, status, execution date and notes; save and list. Recording results is not automatic test execution unless required by the assignment.
-5. Dashboard: calculate real counters and test result summaries from the database; agree on status values before implementation.
-6. Integration tests, Docker, VibeHub and documentation.
+## 6. Implementation summary
 
-For each module, inspect existing models and routes first, implement backend and template, update navigation, validate input, test locally, review changes, commit and push, then update this file. The suggested order is not a substitute for the instructor's requirements.
+All required modules were implemented and verified according to the instructor's term project briefing.
 
-## 7. Manual test evidence
-- Created project: Online Shopping System; status Active. Appeared in project list, dashboard count became 1, recent projects displayed it.
-- Created epic: User Authentication; linked to Online Shopping System; description: User registration, login and logout functionality.; status Open. Appeared in Epic List and visible form fields cleared.
-- These are local manual positive-path tests, not comprehensive automated tests. Local SQLite test records are not expected to be shared via GitHub.
-- Tables now have focusable horizontal scroll regions. A narrow-viewport visual check remains open.
+The application includes project, epic, requirement, sprint, test case and test execution management. Database relationships, input validation, status transitions and execution history were tested.
+
+Integration testing, PostgreSQL compatibility, Docker configuration, VibeHub deployment and live functional verification were also completed.
+
+Detailed implementation progress and verification results are provided in the following sections.
+
+##7. Manual test evidence
+
+- Project creation, listing and dashboard statistics were tested successfully.
+- Epic creation and project association were tested successfully.
+- Requirement creation, editing, filtering and project/epic associations were verified.
+- Sprint creation, requirement assignment and sprint status updates were tested.
+- Test case creation, editing, copying and requirement associations were verified.
+- Test executions with Passed, Failed and Pending step results were tested.
+- Automatic test status calculation, requirement verification updates and execution history were verified.
+- The complete functional workflow was manually tested on the live VibeHub deployment on 12 December 2026. All listed scenarios passed.
+- PostgreSQL connectivity, application health checks and deployment readiness were also verified.
+
 
 ## 8. Team and Git workflow
 - Çağla has implemented the initial application, dashboard project data, Projects and Epics. Remaining task ownership should be agreed by the team; do not assume assignments are final.
@@ -113,40 +120,37 @@ Read this file and the latest repository code before making changes. Treat the c
 
 | Complete README and presentation preparation | Documented local and container setup, tests, health probes and a six-step demo walkthrough | Confirm the instructor brief and obtain approval for build, push and VibeHub deployment |
 
-## 12. Remaining requirements from the course briefing
+## 12. Course Briefing Compliance and Verification
 
-| Briefing block | Remaining work |
+| Briefing block | Implementation and verification |
 |---|---|
 | FR-01–04 | Implemented editing, archival and epic priority. Verified existing SQLite epic records receive Medium priority and preserve their links. |
 | FR-05–08 | Implemented acceptance criteria, editing, project/priority/status filters and a linked test view. Verified with the workflow test. |
 | FR-09–13 | Implemented ordered test steps, startup backfill for legacy step text, and independent test case copying. Verified step order and copied step identity. |
 | FR-14–17 | Implemented sprint membership and state changes. Tested cross-project rejection, duplicate submissions, removal and state persistence. |
 | FR-18–24 | Implemented step results, run history, derived verification and automatic updates on the sprint board and requirement list. Six status rule cases and the workflow test passed. |
-| Engineering | Added status unit tests, GitHub Actions with pip-audit, and a digest-pinned base image. Local audit found no known vulnerabilities, and the extended workflow passed on PostgreSQL 17. Hosted CI, hosted resource limits and a VibeHub database still require platform verification. |
-| Documentation and demo | Documented the AI use log and a failed-step/retest demo. Live demonstration remains pending deployment. |
+| Engineering | Added status unit tests, GitHub Actions with pip-audit, and a digest-pinned base image. GitHub Actions passed. VibeHub security scanning, image build and deployment succeeded. Managed PostgreSQL 16.6 connectivity and hosted health/readiness checks were verified. |
+| Documentation and demo | Completed README documentation, AI use log and failed-step/retest demonstration walkthrough. Live VibeHub functional testing was completed successfully on 12 December 2026. Final presentation preparation remains. |
 
-Status rules from slide 6: a failed step makes the test fail. All steps must pass for a test to pass. A failed test makes its requirement fail. All linked tests must pass for the requirement to be verified. Requirements with tests still to run wait for tests.
+Status rules from slide 6: A failed step makes the test fail. All steps must pass for a test to pass. A failed test makes its requirement fail. All linked tests must pass for the requirement to be verified. Requirements with tests still to run wait for tests.
 
 Login and role permissions, evidence uploads, and AI-assisted product features are optional. Manager, Business Analyst and QA are workflow participants in the required scenarios.
 
-### Release verification
+### Release Verification
 
-- GitHub Actions verification succeeded for 70df8d6.
+- GitHub Actions verification succeeded for commit 70df8d6.
 - A locally built image ran as non-root against PostgreSQL and returned HTTP 200 for the dashboard and both health probes.
 - VibeHub build 20261210.1 stopped at the image security gate. Updated the Debian glibc, OpenSSL and zstd packages and pip targeted by the scan.
 - VibeHub build 20261210.2 cleared the original findings but found an older setuptools copy vendored by pip. The runtime image now removes pip and the bundled installer after dependency installation.
 - VibeHub build 20261210.3 (b665d98) succeeded. The security gate passed, the SBOM was stored, and no findings with a published fix were reported. The scanner recorded 102 non-gating entries without a published fix. GitHub Actions also passed for b665d98.
-- Managed PostgreSQL 16.6 is running and linked to the web service through DATABASE_URL. Release 20261210.3 is running with 1/1 ready replicas and zero restarts at verification time. Pod logs confirm HTTP 200 for both /healthz and /readyz. The running pod has CPU and memory limits of 300m and 350 MiB.
+- Managed PostgreSQL 16.6 is running and linked to the web service through DATABASE_URL. Release 20261210.3 was running with 1/1 ready replicas and zero restarts at verification time. Pod logs confirmed HTTP 200 for both /healthz and /readyz. The running pod had CPU and memory limits of 300m and 350 MiB.
 
 Public HTTP smoke checks passed for the dashboard, all six module pages, /healthz and /readyz.
 
-Current next action: submit the GitHub and VibeHub links and demonstrate the failed-step/retest workflow using the README.
-
-
 ### Live Functional Testing — 12 December 2026
 
-**Tested by:** Çağla Eren
-**Environment:** Live VibeHub deployment
+**Tested by:** Çağla Eren  
+**Environment:** Live VibeHub deployment  
 **Status:** Completed
 
 | Test Scenario | Result |
@@ -177,3 +181,4 @@ All functional scenarios listed above were completed successfully.
 Team members do not need to repeat these scenarios unless the relevant application functionality changes.
 
 **Next action:** Final submission checks and presentation preparation.
+
