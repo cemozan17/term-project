@@ -141,3 +141,39 @@ Login and role permissions, evidence uploads, and AI-assisted product features a
 Public HTTP smoke checks passed for the dashboard, all six module pages, /healthz and /readyz.
 
 Current next action: submit the GitHub and VibeHub links and demonstrate the failed-step/retest workflow using the README.
+
+
+### Live Functional Testing — 12 December 2026
+
+**Tested by:** Çağla Eren
+**Environment:** Live VibeHub deployment
+**Status:** Completed
+
+| Test Scenario | Result |
+|---|---|
+| Project creation and listing | PASS |
+| Epic creation and project association | PASS |
+| Requirement creation and epic association | PASS |
+| Test case creation and requirement association | PASS |
+| Test execution with a failed step | PASS |
+| Test execution with all steps passed | PASS |
+| Test execution with pending steps | PASS |
+| Automatic test execution status calculation | PASS |
+| Requirement verification status updates | PASS |
+| Test execution history | PASS |
+| Sprint creation | PASS |
+| Requirement assignment to sprint | PASS |
+| Requirement removal from sprint | PASS |
+| Sprint status update to Completed | PASS |
+| Test case copying | PASS |
+| Dashboard statistics updates | PASS |
+
+The functional workflow was manually tested on the live VibeHub application using sample project data and simulated test execution results.
+
+Passed, Failed and Pending execution statuses were correctly displayed. Requirement verification and dashboard statistics were updated according to the recorded test results.
+
+All functional scenarios listed above were completed successfully.
+
+Team members do not need to repeat these scenarios unless the relevant application functionality changes.
+
+**Next action:** Final submission checks and presentation preparation.
