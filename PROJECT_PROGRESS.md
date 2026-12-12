@@ -6,7 +6,7 @@ The instructor's [term project briefing](https://github.com/mehmet-kahraman/okan
 
 ## 2. Technology and repository
 - Python, Flask, Flask-SQLAlchemy, Jinja2, HTML and CSS.
-- SQLite for local development; PostgreSQL 17 verified in a local integration run through DATABASE_URL. Live deployment connectivity is pending.
+- SQLite for local development; PostgreSQL 17 verified in a local integration run through DATABASE_URL. Live deployment uses managed PostgreSQL 16.6 connected through VibeHub. Database connectivity and application readiness were successfully verified in the deployed environment.
 - Repository: https://github.com/cemozan17/term-project
 - Shared branch: main.
 - Local development: activate the virtual environment, install dependencies with `pip install -r requirements.txt`, then run `python app.py`. Open http://127.0.0.1:8080.
