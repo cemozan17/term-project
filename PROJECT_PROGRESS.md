@@ -63,7 +63,7 @@ Integration testing, PostgreSQL compatibility, Docker configuration, VibeHub dep
 
 Detailed implementation progress and verification results are provided in the following sections.
 
-##7. Manual test evidence
+## 7. Manual test evidence
 
 - Project creation, listing and dashboard statistics were tested successfully.
 - Epic creation and project association were tested successfully.
@@ -101,23 +101,14 @@ Read this file and the latest repository code before making changes. Treat the c
 |---|---|---|
 | Initial setup and Projects | Implemented, manually tested, pushed (cf65df7) | Epics |
 | Epics | Implemented, manually tested, pushed (d3b0986) | Requirements, after team coordination |
-
 | Sprints module | Verified creation, project association, validation and navigation with Flask test client | Test Cases |
-
 | Test Cases module | Verified creation, requirement association, required fields and list rendering | Test Executions |
-
 | Test Executions module | Verified test case association, execution date and status validation, and pending and completed results | Dashboard counters |
-
 | Connect remaining dashboard counters to database queries | Verified empty categories, active sprint filtering and grouped execution counts | Integration verification |
-
 | Verify full navigation, input validation, persistence and module relationships | Added a passing pytest workflow covering navigation, validation, relationships and file-backed SQLite persistence | Narrow-screen tables |
-
 | Improve table readability on narrow screens | Verified focusable scroll regions across all pages and passing workflow test; visual viewport verification remains open | Assignment review and container setup |
-
 | Dockerfile, .dockerignore and production server configuration | Verified non-root Gunicorn startup and PORT binding with the configured command; image build awaits approval | PostgreSQL and probe verification |
-
 | Verify /healthz and /readyz, environment configuration and PostgreSQL integration | Gunicorn with PORT override and PostgreSQL 17 persisted a project. Healthy probes returned 200; PostgreSQL outage returned readiness 503 and liveness 200. SIGTERM shut down Gunicorn cleanly | README and demo preparation; coordinate VibeHub approval |
-
 | Complete README and presentation preparation | Documented local and container setup, tests, health probes and a six-step demo walkthrough | Confirm the instructor brief and obtain approval for build, push and VibeHub deployment |
 
 ## 12. Course Briefing Compliance and Verification
