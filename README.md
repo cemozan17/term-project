@@ -69,11 +69,60 @@ scan and live endpoint checks are part of deployment.
 6. Explain which foreign keys carry traceability, where the status rules are
    tested, and how the two health endpoints differ.
 
+## VibeHub Deployment
+
+ProjectTrack is deployed on the VibeHub platform using a Docker-based container configuration.
+
+The deployment process includes:
+- Building the application Docker image.
+- Configuring the PostgreSQL database connection.
+- Setting the required environment variables.
+- Deploying the application as a VibeHub service.
+- Performing security scanning and build verification.
+- Checking application health and database readiness endpoints.
+
+### Deployment Verification
+
+| Check | Purpose |
+|---|---|
+| Docker Build | Verify that the application image builds successfully. |
+| Security Scan | Identify potential security vulnerabilities. |
+| Health Check | Verify that the application process is running. |
+| Readiness Check | Verify database connectivity. |
+| Live Functional Tests | Verify that the deployed application works correctly. |
+
+### Application Health Endpoints
+
+- `/healthz` – Checks whether the application process is alive.
+- `/readyz` – Checks whether the application can communicate with its database.
+
+## Implemented Modules
+
+ProjectTrack includes the following modules:
+
+- Projects Management
+- Epics Management
+- Requirements Management
+- Sprint Management
+- Test Cases Management
+- Test Executions and Execution History
+- Dashboard and Project Statistics
+
+## Testing and Quality Assurance
+
+- Integration tests are executed using pytest.
+- GitHub Actions runs automated tests and dependency security audits.
+- Live functional tests verify application behavior after deployment.
+- Test execution history stores individual test step results.
+- Requirement statuses are updated according to linked test results.
+
+## Project Documentation
+
+For detailed development progress, completed verification activities and remaining delivery steps, see [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 ## AI use log
 
 | Tool | Task | Changes made during review | Mistake corrected |
 | --- | --- | --- | --- |
 | ChatGPT Codex | Read the course brief and extend the Flask app across FR-01–24. | Preserved existing records, added ordered steps and run history, and verified the status rules on SQLite and PostgreSQL. | The sprint membership test initially reused a Flask application context across requests, which left a transaction open. The fixture now uses normal request lifetimes. |
 
-See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for verification results and
-remaining delivery steps.
+
